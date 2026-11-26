@@ -4,122 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Experimental and computational engineering work by Vivekanand Nagaral, aerospace engineering PhD researcher at Arizona State University.">
-<meta name="theme-color" content="#f7f4ed">
+<meta name="theme-color" content="#0b111b">
 <title>Vivekanand Nagaral — Engineering Portfolio</title>
 <style>
   :root {
-    color-scheme: light;
-    --paper: #f7f4ed;
-    --ink: #202b27;
-    --muted: #515d53;
-    --line: #ccc9bc;
-    --accent: #934b30;
-    --aqua: #dce9df;
-    --terracotta: #f2e5d9;
-    --serif: Georgia, "Times New Roman", serif;
+    color-scheme: dark;
+    --paper: #0b111b;
+    --surface: #111b29;
+    --ink: #f2f6fb;
+    --muted: #a7b8ca;
+    --line: #2d4053;
+    --accent: #9fdfeb;
+    --warm: #f0bb9d;
+    --display: "Segoe UI", system-ui, -apple-system, sans-serif;
     --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "SFMono-Regular", Consolas, monospace;
     --width: 1180px;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-padding-top: 2rem; }
+  html { scroll-padding-top: 1.75rem; }
   body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.58 var(--sans); }
-  a { color: inherit; text-underline-offset: .21em; }
-  a:focus-visible, summary:focus-visible, button:focus-visible, video:focus-visible {
+  a { color: inherit; text-underline-offset: .23em; }
+  a:focus-visible, button:focus-visible, video:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 4px;
   }
   h1, h2, h3, p, figure { margin: 0; }
-  h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.08; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 580; line-height: 1.06; }
   [hidden] { display: none !important; }
   .wrap { width: min(var(--width), calc(100% - 5rem)); margin-inline: auto; }
-  .skip { position: absolute; z-index: 2; top: 1rem; left: 1rem; transform: translateY(-200%); background: var(--paper); padding: .5rem 1rem; }
+  .skip { position: absolute; z-index: 3; top: 1rem; left: 1rem; transform: translateY(-200%); background: var(--paper); padding: .5rem 1rem; }
   .skip:focus { transform: none; }
-  .site-header { border-bottom: 1px solid var(--line); }
+  .site-header { border-bottom: 1px solid var(--line); background: #0c1421; }
   .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-  .brand { display: inline-flex; text-decoration: none; align-items: center; gap: .75rem; font-weight: 650; letter-spacing: -.02em; }
-  .brand-mark { border: 1px solid var(--ink); width: 2.35rem; height: 2.35rem; display: grid; place-items: center; font: .79rem var(--mono); }
+  .brand { display: inline-flex; text-decoration: none; align-items: center; gap: .75rem; font-weight: 620; letter-spacing: -.015em; }
+  .brand-mark { border: 1px solid #4e7d91; color: var(--accent); width: 2.25rem; height: 2.25rem; display: grid; place-items: center; font: .78rem var(--mono); }
   .site-nav { display: flex; flex-wrap: wrap; gap: clamp(.9rem, 2.5vw, 2.15rem); }
   .site-nav a { text-decoration: none; font-size: .875rem; color: var(--muted); }
   .site-nav a:hover, .site-nav a[aria-current] { text-decoration: underline; color: var(--ink); }
 
-  .hero { display: grid; grid-template-columns: 1fr 1.03fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(3rem, 6vw, 5.5rem); }
-  .affiliation, .meta { color: var(--muted); font: .76rem/1.5 var(--mono); letter-spacing: .045em; }
-  .affiliation { display: flex; gap: .65rem; align-items: center; text-transform: uppercase; }
-  .affiliation::before { content: ""; width: .48rem; height: .48rem; border-radius: 100%; background: var(--accent); }
-  .hero h1 { font-size: clamp(3.35rem, 7.1vw, 7rem); letter-spacing: -.075em; line-height: .94; margin: 1.15rem 0 1.45rem; }
-  .hero h1 span { display: block; }
-  .hero h1 span:last-child { color: #3c5449; }
-  .lead { color: var(--muted); max-width: 41ch; font-size: clamp(1rem, 1.4vw, 1.16rem); }
-  .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem 1.25rem; margin-top: 1.65rem; }
-  .primary { display: inline-flex; align-items: center; gap: 1rem; background: var(--ink); color: var(--paper); text-decoration: none; padding: .7rem 1rem; font-size: .875rem; }
-  .primary:hover { background: #374e42; }
+  #main { position: relative; isolation: isolate; }
+  .flow-field {
+    position: absolute; inset: 0 0 auto; height: min(610px, 105vw); z-index: -1;
+    overflow: hidden; pointer-events: none;
+    background: radial-gradient(ellipse at 76% 42%, #182d48 0%, #101c2f 44%, var(--paper) 83%);
+  }
+  .flow-field canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .flow-field::after {
+    position: absolute; content: ""; inset: 0;
+    background:
+      linear-gradient(90deg, #0b111b 1%, rgba(11,17,27,.95) 23%, rgba(11,17,27,.42) 48%, transparent 70%),
+      linear-gradient(0deg, var(--paper), transparent 26%);
+  }
+  #main[data-view="internal"] .flow-field { opacity: .32; height: 390px; }
+  .hero { min-height: 570px; display: grid; align-content: center; position: relative; padding-block: 4.25rem 6rem; }
+  .affiliation, .meta { color: var(--muted); font: .75rem/1.5 var(--mono); letter-spacing: .045em; }
+  .affiliation { display: flex; gap: .65rem; align-items: center; color: var(--accent); text-transform: uppercase; }
+  .affiliation::before { content: ""; width: .42rem; height: .42rem; border-radius: 100%; background: var(--accent); }
+  .hero h1 { font-size: clamp(3.75rem, 8vw, 8rem); letter-spacing: -.087em; line-height: .92; margin: 1.1rem 0 1.35rem; }
+  .hero h1 span { display: block; color: #bbd7e8; }
+  .lead { color: var(--muted); max-width: 42ch; font-size: clamp(1rem, 1.4vw, 1.16rem); }
+  .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem 1.3rem; margin-top: 1.65rem; }
+  .primary { display: inline-flex; align-items: center; gap: 1rem; background: #c6e8ee; color: #132431; font-weight: 660; text-decoration: none; padding: .73rem 1.02rem; font-size: .875rem; border-radius: 2px; }
+  .primary:hover { background: #e2f8fa; }
   .text-link { font-size: .875rem; }
-  .hero-art { min-width: 0; }
-  .hero-art canvas { display: block; width: 100%; aspect-ratio: 1.42; background: #19312d; }
-  .hero-art figcaption { padding-top: .65rem; display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  .text-link:hover { color: var(--accent); }
+  .flow-controls { display: flex; align-items: center; gap: .65rem 1rem; flex-wrap: wrap; justify-content: flex-end; position: absolute; inset: auto 0 1.5rem auto; }
+  .flow-controls button { font: .75rem var(--mono); color: var(--ink); border: 1px solid var(--line); border-radius: 2px; padding: .42rem .65rem; background: var(--surface); cursor: pointer; }
+  .flow-controls button:hover { border-color: var(--accent); }
 
-  .work { border-top: 1px solid var(--line); padding: 2rem 0 4.5rem; }
-  .section-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1.4rem; }
-  .section-heading h2 { font-size: clamp(2rem, 4vw, 3.15rem); letter-spacing: -.045em; }
+  .work { border-top: 1px solid var(--line); padding: 2.1rem 0 4.5rem; }
+  .section-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1.5rem; }
+  .section-heading h2 { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.045em; }
   .collections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.3rem, 3vw, 2.5rem); align-items: start; }
-  .collection { border: 1px solid var(--line); }
-  .collection-header { padding: clamp(1.2rem, 2.5vw, 1.8rem); background: var(--aqua); }
-  .collection[data-id="computational"] .collection-header { background: var(--terracotta); }
-  .collection-header h3 { font-size: clamp(1.7rem, 3vw, 2.45rem); letter-spacing: -.035em; }
-  .collection-header p { color: var(--muted); font-size: .9rem; margin-top: .52rem; }
+  .collection { border: 1px solid var(--line); background: #0f1825; border-radius: 3px; }
+  .collection-header { padding: clamp(1.2rem, 2.5vw, 1.8rem); background: linear-gradient(120deg, #172b3b, #152131); border-top: 2px solid #81c8d9; }
+  .collection[data-id="computational"] .collection-header { background: linear-gradient(120deg, #242438, #171f2e); border-top-color: #e0a285; }
+  .collection-header h3 { font-size: clamp(1.35rem, 3vw, 2.05rem); letter-spacing: -.035em; }
+  .collection-header p { color: var(--muted); font-size: .875rem; margin-top: .52rem; }
   .project-list { margin: 0; padding: 0; list-style: none; }
   .project-list li { border-top: 1px solid var(--line); }
-  .project-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; padding: .92rem clamp(1.2rem, 2.5vw, 1.8rem); text-decoration: none; }
-  .project-title { font-family: var(--serif); font-size: 1.2rem; line-height: 1.18; }
+  .project-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .32rem 1rem; padding: .95rem clamp(1.2rem, 2.5vw, 1.8rem); text-decoration: none; transition: background .2s ease; }
+  .project-title { font-size: 1rem; font-weight: 590; line-height: 1.24; }
   .project-link .meta { font-size: .72rem; letter-spacing: 0; }
   .project-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--accent); }
-  .project-link:hover { background: #fffaf2; }
+  .collection[data-id="computational"] .project-arrow { color: var(--warm); }
+  .project-link:hover { background: #1a2a3b; }
   .project-link:hover .project-title { text-decoration: underline; }
 
   .internal { max-width: 960px; padding-block: 2.6rem 4.5rem; min-height: 65vh; }
   .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-bottom: 2.5rem; font-size: .86rem; color: var(--muted); }
   .detail-heading { padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
-  .detail-heading h1 { font-size: clamp(2.6rem, 6.5vw, 5.4rem); letter-spacing: -.055em; margin: .55rem 0 1rem; max-width: 19ch; overflow-wrap: anywhere; }
+  .detail-heading > .meta { color: var(--accent); }
+  .detail-heading h1 { font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -.06em; margin: .55rem 0 1rem; max-width: 20ch; overflow-wrap: anywhere; }
   .detail-heading .lead { max-width: 67ch; }
   .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, .39fr); gap: 1.4rem clamp(2rem, 6vw, 5rem); margin-top: 2rem; }
   .body-copy { max-width: 67ch; }
   .body-copy section + section { margin-top: 1.65rem; }
-  .body-copy h2, .media h2 { font-size: 1.75rem; letter-spacing: -.025em; margin-bottom: .55rem; }
+  .body-copy h2, .media h2 { font-size: 1.4rem; letter-spacing: -.02em; margin-bottom: .7rem; }
   .body-copy p, .media figcaption { color: var(--muted); }
   .body-copy p + p { margin-top: .8rem; }
+  .body-copy a, .breadcrumb a:hover, .detail-nav a:hover { color: var(--accent); }
   .body-copy ul { padding-left: 1.15rem; }
   .facts { padding: 0 0 0 1.2rem; margin: 0; border-left: 1px solid var(--line); }
   .facts dt { font: .75rem/1.5 var(--mono); color: var(--muted); }
   .facts dd { margin: .12rem 0 1rem; font-size: .95rem; }
   .detail-nav { display: flex; gap: 1rem 2rem; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1.05rem; margin-top: 2.6rem; font-size: .87rem; }
   .media { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.65rem; }
-  .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+  .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.2rem; }
   .media figure { min-width: 0; }
-  .media img, .media video { max-width: 100%; max-height: 70vh; width: 100%; object-fit: contain; background: #eae6db; display: block; }
+  .media img, .media video { max-width: 100%; max-height: 70vh; width: 100%; object-fit: contain; background: var(--surface); display: block; }
   .media figcaption { font-size: .87rem; margin-top: .45rem; }
   .publications li { margin-bottom: 1.4rem; }
   .publications p { margin-top: .25rem; }
   .site-footer { border-top: 1px solid var(--line); }
   .footer-inner { padding-block: 1.4rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .footer-inner p { font-size: .86rem; }
+  .footer-inner p { font-size: .86rem; color: var(--muted); }
   .footer-inner a { font-size: .84rem; }
 
   @media (max-width: 900px) {
     .wrap { width: min(var(--width), calc(100% - 3rem)); }
-    .brand-mark { display: none; }
   }
   @media (max-width: 700px) {
     .wrap { width: calc(100% - 2rem); }
-    .header-inner { padding-block: .75rem; align-items: flex-start; flex-direction: column; gap: .6rem; }
-    .hero { grid-template-columns: 1fr; gap: 1.55rem; }
-    .hero h1 { font-size: clamp(3.7rem, 13vw, 5.7rem); }
+    .header-inner { padding-block: .75rem; align-items: flex-start; flex-direction: column; gap: .72rem; }
+    .brand-mark { display: none; }
+    .hero { min-height: 620px; align-content: start; padding-block: 3rem 12.5rem; }
+    .hero h1 { font-size: clamp(3.1rem, 12vw, 5.7rem); }
+    .flow-field { height: 100%; max-height: 625px; }
+    .flow-field::after {
+      background:
+        linear-gradient(180deg, #0b111b 2%, rgba(11,17,27,.89) 39%, transparent 78%),
+        linear-gradient(0deg, var(--paper), transparent 20%);
+    }
+    .flow-controls { inset: auto auto 1.45rem 0; justify-content: flex-start; }
     .collections, .detail-grid { grid-template-columns: 1fr; }
     .detail-grid aside { padding-top: 1rem; border-top: 1px solid var(--line); }
     .facts { border: 0; padding: 0; }
   }
-  @media (max-width: 365px) {
-    .hero h1 { font-size: 3.1rem; }
+  @media (max-width: 360px) {
+    .hero h1 { font-size: 2.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project-link { transition: none; }
   }
 </style>
 </head>
@@ -137,6 +164,10 @@
   </div>
 </header>
 <main id="main" tabindex="-1">
+  <div class="flow-field" aria-hidden="true">
+    <canvas id="streamlines"></canvas>
+    <canvas id="flow-vectors"></canvas>
+  </div>
   <div id="home-page">
     <section class="hero wrap" aria-labelledby="home-title">
       <div>
@@ -148,10 +179,10 @@
           <a class="text-link" href="#about">About me</a>
         </div>
       </div>
-      <figure class="hero-art">
-        <canvas id="streamlines" aria-hidden="true"></canvas>
-        <figcaption class="meta"><span>Streamline illustration</span></figcaption>
-      </figure>
+      <div class="flow-controls">
+        <span class="meta">Illustrative flow field</span>
+        <button id="toggle-flow" type="button" hidden>Pause flow</button>
+      </div>
     </section>
     <section id="work" class="work wrap" aria-labelledby="work-title">
       <div class="section-heading"><h2 id="work-title" tabindex="-1">Project archive</h2><p class="meta" id="project-count"></p></div>
@@ -175,6 +206,11 @@
 // Optional media entries use {type: "image" | "video", src, caption, alt}.
 // Use a relative path such as media/daspi/contour.webp or an HTTPS URL.
 // Video entries can also include poster, captions (a .vtt path), and language.
+// Add a media array inside any project, for example:
+// media: [
+//   {type: "image", src: "media/daspi/contour.webp", alt: "Mean velocity contour", caption: "Mean flow field"},
+//   {type: "video", src: "media/daspi/clip.mp4", caption: "Wind-tunnel recording"}
+// ],
 const collections = {
   experimental: {
     title: "Experimental Work",
@@ -354,6 +390,8 @@ const pages = {
 };
 
 const projectById = new Map(projects.map(project => [project.id, project]));
+const main = document.querySelector("#main");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const home = document.querySelector("#home-page");
 const internal = document.querySelector("#internal-page");
 const nav = document.querySelectorAll("[data-nav]");
@@ -467,6 +505,16 @@ function showPage(page) {
     </article>`;
 }
 
+let routeTransition;
+
+function animateView(view) {
+  if (reduceMotion.matches || !view.animate) return;
+  routeTransition = view.animate(
+    [{opacity: .45, transform: "translateY(9px)"}, {opacity: 1, transform: "translateY(0)"}],
+    {duration: 320, easing: "cubic-bezier(.2,.75,.3,1)"}
+  );
+}
+
 function navigate(moveFocus = true) {
   const route = location.hash.slice(1);
   const project = route.startsWith("project/") ? projectById.get(route.slice("project/".length)) : null;
@@ -476,6 +524,9 @@ function navigate(moveFocus = true) {
   const unknown = !project && !page && !collection && !["", "home", "work", "main"].includes(route);
   const showInternal = Boolean(project || page || unknown);
 
+  const wasInternal = home.hidden;
+  routeTransition?.cancel();
+  main.dataset.view = showInternal ? "internal" : "home";
   home.hidden = showInternal;
   internal.hidden = !showInternal;
   document.title = (project?.title || page?.title || "Engineering Portfolio") + " — Vivekanand Nagaral";
@@ -489,10 +540,14 @@ function navigate(moveFocus = true) {
     if (project) showProject(project);
     else showPage(page || {title: "Page unavailable", intro: "Choose a project from the archive.", html: '<p><a href="#work">Browse the project archive</a></p>'});
     window.scrollTo(0, 0);
-    if (moveFocus) internal.querySelector("h1").focus({preventScroll: true});
+    if (moveFocus) {
+      internal.querySelector("h1").focus({preventScroll: true});
+      animateView(internal);
+    }
     return;
   }
 
+  if (moveFocus && wasInternal) animateView(home);
   if (work) {
     const target = document.getElementById(collection ? collection + "-title" : "work-title");
     if (moveFocus) target.focus({preventScroll: true});
@@ -512,89 +567,202 @@ document.querySelector(".skip").addEventListener("click", event => {
 window.addEventListener("hashchange", () => navigate());
 navigate(false);
 
-// Draw a decorative streamline field from an analytic potential-flow model.
-const canvas = document.querySelector("#streamlines");
-function drawStreamlines() {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!width || !height) return;
-  const ratio = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  const ctx = canvas.getContext("2d");
-  ctx.scale(canvas.width / 680, canvas.height / 480);
+// Render an illustrative flow field. The arrows follow the same curves as the
+// static streamlines, which are computed once per resize.
+function setupFlowField() {
+  const field = document.querySelector(".flow-field");
+  const canvas = document.querySelector("#streamlines");
+  const vectors = document.querySelector("#flow-vectors");
+  const toggle = document.querySelector("#toggle-flow");
+  const ink = canvas.getContext("2d");
+  const motion = vectors.getContext("2d");
+  if (!ink || !motion) return;
 
-  const background = ctx.createRadialGradient(295, 250, 20, 350, 240, 460);
-  background.addColorStop(0, "#30584c");
-  background.addColorStop(1, "#162923");
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, 680, 480);
-  ctx.strokeStyle = "rgba(219, 227, 195, 0.10)";
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  for (let x = 10; x < 680; x += 30) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 480);
-  }
-  for (let y = 15; y < 480; y += 30) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(680, y);
-  }
-  ctx.stroke();
+  const startX = -795;
+  const endX = 470;
+  const step = 5;
+  const steps = (endX - startX) / step;
+  const radius = 78;
+  let tracers = [];
+  let width = 0;
+  let height = 0;
+  let frameId = 0;
+  let lastFrame = null;
+  let elapsed = 0;
+  let visible = true;
+  let playing = !reduceMotion.matches;
 
-  function point(x, psi) {
-    const radius = 81;
+  function streamlineY(x, psi) {
     let low = 0;
-    let high = 275;
-    for (let n = 0; n < 23; n++) {
+    let high = radius + Math.abs(psi);
+    for (let n = 0; n < 18; n++) {
       const y = (low + high) / 2;
-      if (y * (1 - radius ** 2 / (x * x + y * y)) < Math.abs(psi)) low = y;
+      const streamFunction = y * (1 - radius ** 2 / (x * x + y * y));
+      if (streamFunction < Math.abs(psi)) low = y;
       else high = y;
     }
-    const y = (low + high) / 2 * Math.sign(psi);
-    return [x + 274, 230 + y * 0.75 + x * 0.112 + Math.sin(x / 142) * 11];
+    return Math.sign(psi) * (low + high) / 2;
   }
 
-  for (let index = -27; index <= 27; index++) {
-    if (index === 0) continue;
-    const psi = Math.sign(index) * (2 + Math.abs(index) ** 1.14 * 5.15);
-    const highlight = index === -1 || index === 1 || index === 7;
-    ctx.strokeStyle = highlight ? "#efb993" : index % 5 === 0 ? "#ccdfc9" : "rgba(190, 214, 183, 0.52)";
-    ctx.lineWidth = highlight ? 1.35 : 0.78;
-    ctx.beginPath();
-    for (let x = -275; x <= 409; x += 2) {
-      const [px, py] = point(x, psi);
-      if (x === -275) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+  function drawVectors() {
+    motion.clearRect(0, 0, width, height);
+    for (const trace of tracers) {
+      const speed = trace.highlight ? 11.5 : 7.6 + Math.abs(trace.index) % 6 * 0.65;
+      const phase = ((trace.index + 40) * 0.61803398875 % 1) * (steps - 2);
+      const position = (phase + elapsed * speed) % (steps - 2);
+      const index = Math.floor(position);
+      const a = trace.points[index];
+      const b = trace.points[index + 1];
+      const angle = Math.atan2(b.y - a.y, b.x - a.x);
+      const distance = position - index;
+      const x = a.x + (b.x - a.x) * distance;
+      const y = a.y + (b.y - a.y) * distance;
+      const halfLength = trace.highlight ? 8 : 5;
+
+      motion.save();
+      motion.translate(x, y);
+      motion.rotate(angle);
+      motion.strokeStyle = trace.highlight ? "#ffe1cd" : "#a0e5f5";
+      motion.globalAlpha = Math.min(1, position / 12, (steps - 2 - position) / 12) * (trace.highlight ? 0.95 : 0.62);
+      motion.lineWidth = trace.highlight ? 1.3 : 1;
+      motion.beginPath();
+      motion.moveTo(-halfLength, 0);
+      motion.lineTo(halfLength, 0);
+      motion.moveTo(halfLength - 3.6, -2.5);
+      motion.lineTo(halfLength, 0);
+      motion.lineTo(halfLength - 3.6, 2.5);
+      motion.stroke();
+      motion.restore();
     }
-    ctx.stroke();
   }
 
-  ctx.save();
-  ctx.translate(274, 230);
-  ctx.rotate(0.18);
-  const foil = ctx.createLinearGradient(0, -64, 0, 64);
-  foil.addColorStop(0, "#f2d4ac");
-  foil.addColorStop(0.55, "#cd9c75");
-  foil.addColorStop(1, "#955c48");
-  ctx.fillStyle = foil;
-  ctx.ellipse(0, 0, 81, 60, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "#edd5ac";
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.restore();
+  function resize() {
+    width = field.clientWidth;
+    height = field.clientHeight;
+    if (!width || !height) return;
 
-  ctx.fillStyle = "rgba(246, 218, 167, 0.22)";
-  for (let i = 2; i < 1200; i++) {
-    const x = i * 123.781 % 680;
-    const y = i * 67.913 % 480;
-    ctx.fillRect(x, y, 1, 1);
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    for (const layer of [canvas, vectors]) {
+      layer.width = Math.round(width * ratio);
+      layer.height = Math.round(height * ratio);
+    }
+    ink.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    motion.setTransform(vectors.width / width, 0, 0, vectors.height / height, 0, 0);
+
+    const narrow = width <= 700;
+    const scale = Math.max(height / 455, width / 1180);
+    const originX = width * (narrow ? .62 : .75);
+    const originY = height * (narrow ? .73 : .51);
+
+    function project(x, y) {
+      return {
+        x: originX + scale * x,
+        y: originY + scale * (.67 * y + .077 * x + 11 * Math.sin(x / 139))
+      };
+    }
+
+    const glow = ink.createRadialGradient(originX, originY, 15, originX, originY, 340 * scale);
+    glow.addColorStop(0, "rgba(38, 135, 167, .27)");
+    glow.addColorStop(.55, "rgba(40, 82, 133, .14)");
+    glow.addColorStop(1, "rgba(43, 76, 112, 0)");
+    ink.fillStyle = glow;
+    ink.fillRect(0, 0, width, height);
+
+    for (let i = 1; i <= 175; i++) {
+      const x = width * ((i * .61803398875) % 1);
+      const y = height * ((i * .41421356237) % 1);
+      ink.fillStyle = i % 11 === 0 ? "rgba(202, 232, 255, .6)" : "rgba(182, 204, 243, .24)";
+      const size = i % 11 === 0 ? 1.65 : .8;
+      ink.fillRect(x, y, size, size);
+    }
+
+    const line = ink.createLinearGradient(Math.max(0, originX - 440 * scale), 0, originX + 390 * scale, height);
+    line.addColorStop(0, "rgba(119, 163, 244, .05)");
+    line.addColorStop(.52, "rgba(132, 217, 232, .48)");
+    line.addColorStop(1, "rgba(140, 148, 229, .14)");
+    tracers = [];
+    for (let index = -25; index <= 25; index++) {
+      if (index === 0) continue;
+      const psi = Math.sign(index) * (1.85 + Math.abs(index) ** 1.18 * 5.35);
+      const highlight = index === -1 || index === 2 || index === 7;
+      const points = [];
+      ink.lineWidth = highlight ? 1.25 : .74;
+      ink.strokeStyle = highlight ? "rgba(166, 232, 247, .68)" : line;
+      ink.beginPath();
+      for (let x = startX; x <= endX; x += step) {
+        const point = project(x, streamlineY(x, psi));
+        if (x === startX) ink.moveTo(point.x, point.y);
+        else ink.lineTo(point.x, point.y);
+        points.push(point);
+      }
+      ink.stroke();
+      if (Math.abs(index) < 8 || index % 3 === 0) tracers.push({index, highlight, points});
+    }
+
+    const coreLight = ink.createLinearGradient(originX, originY - 65 * scale, originX, originY + 65 * scale);
+    coreLight.addColorStop(0, "#254b65");
+    coreLight.addColorStop(.43, "#0b1828");
+    coreLight.addColorStop(1, "#0b111b");
+    ink.fillStyle = coreLight;
+    ink.strokeStyle = "#82c9dc";
+    ink.lineWidth = 1;
+    ink.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const angle = i * 2 * Math.PI / 100;
+      const point = project(radius * Math.cos(angle), radius * Math.sin(angle));
+      if (i === 0) ink.moveTo(point.x, point.y);
+      else ink.lineTo(point.x, point.y);
+    }
+    ink.closePath();
+    ink.fill();
+    ink.stroke();
+
+    drawVectors();
   }
+
+  function animate(timestamp) {
+    frameId = requestAnimationFrame(animate);
+    if (lastFrame !== null && timestamp - lastFrame < 30) return;
+    if (lastFrame !== null) elapsed += Math.min(timestamp - lastFrame, 100) / 1000;
+    lastFrame = timestamp;
+    drawVectors();
+  }
+
+  function updateAnimation() {
+    toggle.textContent = playing ? "Pause flow" : "Play flow";
+    if (playing && visible && !document.hidden) {
+      if (!frameId) frameId = requestAnimationFrame(animate);
+      return;
+    }
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    lastFrame = null;
+  }
+
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => {
+    playing = !playing;
+    updateAnimation();
+  });
+  reduceMotion.addEventListener("change", event => {
+    playing = !event.matches;
+    updateAnimation();
+  });
+  document.addEventListener("visibilitychange", updateAnimation);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateAnimation();
+    }).observe(field);
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(field);
+  else window.addEventListener("resize", resize);
+  resize();
+  updateAnimation();
 }
 
-new ResizeObserver(drawStreamlines).observe(canvas);
-drawStreamlines();
+setupFlowField();
 </script>
 </body>
 </html>
