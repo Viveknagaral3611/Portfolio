@@ -117,10 +117,16 @@
   .media figcaption { font-size: .87rem; margin-top: .45rem; }
   .publications li { margin-bottom: 1.4rem; }
   .publications p { margin-top: .25rem; }
+  .body-copy .contact-methods { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); }
+  .contact-methods li + li { border-top: 1px solid var(--line); }
+  .body-copy .contact-link { background: var(--surface); }
+  .contact-link .project-title { color: var(--ink); }
+  .contact-link .meta { overflow-wrap: anywhere; }
   .site-footer { border-top: 1px solid var(--line); }
   .footer-inner { padding-block: 1.4rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
   .footer-inner p { font-size: .86rem; color: var(--muted); }
   .footer-inner a { font-size: .84rem; }
+  .footer-nav { display: flex; flex-wrap: wrap; gap: .45rem 1.15rem; }
 
   @media (max-width: 900px) {
     .wrap { width: min(var(--width), calc(100% - 3rem)); }
@@ -160,6 +166,7 @@
       <a href="#coursework" data-nav="coursework">Coursework</a>
       <a href="#publications" data-nav="publications">Publications</a>
       <a href="#about" data-nav="about">About</a>
+      <a href="#contact" data-nav="contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -195,7 +202,9 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p>Vivekanand Nagaral · Aerospace Engineering</p>
-    <a href="#home">Back to home <span aria-hidden="true">↑</span></a>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="#home">Back to home <span aria-hidden="true">↑</span></a>
+    </nav>
   </div>
 </footer>
 
@@ -360,6 +369,12 @@ const projects = [
   }
 ];
 
+const contactLinks = [
+  {label: "Email", display: "nagaralvivek@gmail.com", url: "mailto:nagaralvivek@gmail.com"},
+  {label: "LinkedIn", display: "linkedin.com/in/vivenagaral", url: "https://www.linkedin.com/in/vivenagaral"},
+  {label: "GitHub", display: "github.com/Viveknagaral3611", url: "https://github.com/Viveknagaral3611"}
+];
+
 const pages = {
   coursework: {
     title: "Coursework",
@@ -385,7 +400,17 @@ const pages = {
     html: `
       <section><h2>Research</h2><p>At the Complex Mixing and Advanced Turbulence Laboratory, I study how pressure gradients affect turbulent boundary-layer separation and reattachment. My work combines wind-tunnel development, wall-pressure instrumentation, and high-speed particle image velocimetry.</p><p>I’ve also worked on high-speed aerodynamic and clean-energy research, and I develop software for working with experimental and simulation data.</p></section>
       <section><h2>Education</h2><ul><li>Arizona State University · PhD in Aerospace Engineering, in progress</li><li>M. S. Ramaiah University of Applied Sciences · BTech in Aerospace Engineering, 2023</li></ul><p><a href="#coursework">Browse coursework</a></p></section>
-      <section><h2>Experience</h2><ul><li>Graduate Service Assistant · ASU Complex Mixing and Advanced Turbulence Laboratory and Clean Energy Systems Laboratory</li><li>Research Intern · Experiqs, 2024</li><li>Research Intern · Indian Institute of Science, 2023–2024</li></ul></section>`
+      <section><h2>Experience</h2><ul><li>Graduate Service Assistant · ASU Complex Mixing and Advanced Turbulence Laboratory and Clean Energy Systems Laboratory</li><li>Research Intern · Experiqs, 2024</li><li>Research Intern · Indian Institute of Science, 2023–2024</li></ul><p><a href="#contact">Get in touch</a></p></section>`
+  },
+  contact: {
+    title: "Contact",
+    intro: "I’m Vivekanand Nagaral, an aerospace engineering PhD researcher at Arizona State University in Tempe, Arizona. Email me or connect on LinkedIn to talk about my work or a potential collaboration.",
+    html: `<ul class="contact-methods">${contactLinks.map(link => `
+      <li><a class="project-link contact-link" href="${escapeHtml(link.url)}">
+        <span class="project-title">${escapeHtml(link.label)}</span>
+        <span class="meta">${escapeHtml(link.display)}</span>
+        <span class="project-arrow" aria-hidden="true">↗</span>
+      </a></li>`).join("")}</ul>`
   }
 };
 
@@ -396,6 +421,10 @@ const home = document.querySelector("#home-page");
 const internal = document.querySelector("#internal-page");
 const nav = document.querySelectorAll("[data-nav]");
 const collectionList = document.querySelector("#collections");
+const footerNav = document.querySelector(".footer-nav");
+footerNav.insertAdjacentHTML("afterbegin", contactLinks.map(link =>
+  `<a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a>`
+).join(""));
 
 function escapeHtml(value) {
   const characters = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
