@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Experimental and computational engineering work by Vivekanand Nagaral, aerospace engineering PhD researcher at Arizona State University.">
+<meta name="theme-color" content="#f7f4ed">
+<title>Vivekanand Nagaral — Engineering Portfolio</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f4ed;
+    --ink: #202b27;
+    --muted: #515d53;
+    --line: #ccc9bc;
+    --accent: #934b30;
+    --aqua: #dce9df;
+    --terracotta: #f2e5d9;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "SFMono-Regular", Consolas, monospace;
+    --width: 1180px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: 2rem; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.58 var(--sans); }
+  a { color: inherit; text-underline-offset: .21em; }
+  a:focus-visible, summary:focus-visible, button:focus-visible, video:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 4px;
+  }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.08; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(var(--width), calc(100% - 5rem)); margin-inline: auto; }
+  .skip { position: absolute; z-index: 2; top: 1rem; left: 1rem; transform: translateY(-200%); background: var(--paper); padding: .5rem 1rem; }
+  .skip:focus { transform: none; }
+  .site-header { border-bottom: 1px solid var(--line); }
+  .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .brand { display: inline-flex; text-decoration: none; align-items: center; gap: .75rem; font-weight: 650; letter-spacing: -.02em; }
+  .brand-mark { border: 1px solid var(--ink); width: 2.35rem; height: 2.35rem; display: grid; place-items: center; font: .79rem var(--mono); }
+  .site-nav { display: flex; flex-wrap: wrap; gap: clamp(.9rem, 2.5vw, 2.15rem); }
+  .site-nav a { text-decoration: none; font-size: .875rem; color: var(--muted); }
+  .site-nav a:hover, .site-nav a[aria-current] { text-decoration: underline; color: var(--ink); }
+
+  .hero { display: grid; grid-template-columns: 1fr 1.03fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(3rem, 6vw, 5.5rem); }
+  .affiliation, .meta { color: var(--muted); font: .76rem/1.5 var(--mono); letter-spacing: .045em; }
+  .affiliation { display: flex; gap: .65rem; align-items: center; text-transform: uppercase; }
+  .affiliation::before { content: ""; width: .48rem; height: .48rem; border-radius: 100%; background: var(--accent); }
+  .hero h1 { font-size: clamp(3.35rem, 7.1vw, 7rem); letter-spacing: -.075em; line-height: .94; margin: 1.15rem 0 1.45rem; }
+  .hero h1 span { display: block; }
+  .hero h1 span:last-child { color: #3c5449; }
+  .lead { color: var(--muted); max-width: 41ch; font-size: clamp(1rem, 1.4vw, 1.16rem); }
+  .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem 1.25rem; margin-top: 1.65rem; }
+  .primary { display: inline-flex; align-items: center; gap: 1rem; background: var(--ink); color: var(--paper); text-decoration: none; padding: .7rem 1rem; font-size: .875rem; }
+  .primary:hover { background: #374e42; }
+  .text-link { font-size: .875rem; }
+  .hero-art { min-width: 0; }
+  .hero-art canvas { display: block; width: 100%; aspect-ratio: 1.42; background: #19312d; }
+  .hero-art figcaption { padding-top: .65rem; display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+
+  .work { border-top: 1px solid var(--line); padding: 2rem 0 4.5rem; }
+  .section-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1.4rem; }
+  .section-heading h2 { font-size: clamp(2rem, 4vw, 3.15rem); letter-spacing: -.045em; }
+  .collections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.3rem, 3vw, 2.5rem); align-items: start; }
+  .collection { border: 1px solid var(--line); }
+  .collection-header { padding: clamp(1.2rem, 2.5vw, 1.8rem); background: var(--aqua); }
+  .collection[data-id="computational"] .collection-header { background: var(--terracotta); }
+  .collection-header h3 { font-size: clamp(1.7rem, 3vw, 2.45rem); letter-spacing: -.035em; }
+  .collection-header p { color: var(--muted); font-size: .9rem; margin-top: .52rem; }
+  .project-list { margin: 0; padding: 0; list-style: none; }
+  .project-list li { border-top: 1px solid var(--line); }
+  .project-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; padding: .92rem clamp(1.2rem, 2.5vw, 1.8rem); text-decoration: none; }
+  .project-title { font-family: var(--serif); font-size: 1.2rem; line-height: 1.18; }
+  .project-link .meta { font-size: .72rem; letter-spacing: 0; }
+  .project-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--accent); }
+  .project-link:hover { background: #fffaf2; }
+  .project-link:hover .project-title { text-decoration: underline; }
+
+  .internal { max-width: 960px; padding-block: 2.6rem 4.5rem; min-height: 65vh; }
+  .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-bottom: 2.5rem; font-size: .86rem; color: var(--muted); }
+  .detail-heading { padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+  .detail-heading h1 { font-size: clamp(2.6rem, 6.5vw, 5.4rem); letter-spacing: -.055em; margin: .55rem 0 1rem; max-width: 19ch; overflow-wrap: anywhere; }
+  .detail-heading .lead { max-width: 67ch; }
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, .39fr); gap: 1.4rem clamp(2rem, 6vw, 5rem); margin-top: 2rem; }
+  .body-copy { max-width: 67ch; }
+  .body-copy section + section { margin-top: 1.65rem; }
+  .body-copy h2, .media h2 { font-size: 1.75rem; letter-spacing: -.025em; margin-bottom: .55rem; }
+  .body-copy p, .media figcaption { color: var(--muted); }
+  .body-copy p + p { margin-top: .8rem; }
+  .body-copy ul { padding-left: 1.15rem; }
+  .facts { padding: 0 0 0 1.2rem; margin: 0; border-left: 1px solid var(--line); }
+  .facts dt { font: .75rem/1.5 var(--mono); color: var(--muted); }
+  .facts dd { margin: .12rem 0 1rem; font-size: .95rem; }
+  .detail-nav { display: flex; gap: 1rem 2rem; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1.05rem; margin-top: 2.6rem; font-size: .87rem; }
+  .media { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.65rem; }
+  .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+  .media figure { min-width: 0; }
+  .media img, .media video { max-width: 100%; max-height: 70vh; width: 100%; object-fit: contain; background: #eae6db; display: block; }
+  .media figcaption { font-size: .87rem; margin-top: .45rem; }
+  .publications li { margin-bottom: 1.4rem; }
+  .publications p { margin-top: .25rem; }
+  .site-footer { border-top: 1px solid var(--line); }
+  .footer-inner { padding-block: 1.4rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .footer-inner p { font-size: .86rem; }
+  .footer-inner a { font-size: .84rem; }
+
+  @media (max-width: 900px) {
+    .wrap { width: min(var(--width), calc(100% - 3rem)); }
+    .brand-mark { display: none; }
+  }
+  @media (max-width: 700px) {
+    .wrap { width: calc(100% - 2rem); }
+    .header-inner { padding-block: .75rem; align-items: flex-start; flex-direction: column; gap: .6rem; }
+    .hero { grid-template-columns: 1fr; gap: 1.55rem; }
+    .hero h1 { font-size: clamp(3.7rem, 13vw, 5.7rem); }
+    .collections, .detail-grid { grid-template-columns: 1fr; }
+    .detail-grid aside { padding-top: 1rem; border-top: 1px solid var(--line); }
+    .facts { border: 0; padding: 0; }
+  }
+  @media (max-width: 365px) {
+    .hero h1 { font-size: 3.1rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">VN</span> Vivekanand Nagaral</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#work" data-nav="work">Work</a>
+      <a href="#coursework" data-nav="coursework">Coursework</a>
+      <a href="#publications" data-nav="publications">Publications</a>
+      <a href="#about" data-nav="about">About</a>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div id="home-page">
+    <section class="hero wrap" aria-labelledby="home-title">
+      <div>
+        <p class="affiliation">Arizona State University</p>
+        <h1 id="home-title">Vivekanand <span>Nagaral</span></h1>
+        <p class="lead">I’m an aerospace engineering PhD researcher. I build wind-tunnel experiments and use simulation and machine learning to study engineering systems.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#about">About me</a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <canvas id="streamlines" aria-hidden="true"></canvas>
+        <figcaption class="meta"><span>Streamline illustration</span></figcaption>
+      </figure>
+    </section>
+    <section id="work" class="work wrap" aria-labelledby="work-title">
+      <div class="section-heading"><h2 id="work-title" tabindex="-1">Project archive</h2><p class="meta" id="project-count"></p></div>
+      <div class="collections" id="collections"></div>
+    </section>
+  </div>
+  <div class="internal wrap" id="internal-page" hidden></div>
+  <noscript><p class="wrap">Enable JavaScript to browse the project archive.</p></noscript>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Vivekanand Nagaral · Aerospace Engineering</p>
+    <a href="#home">Back to home <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+// Add projects here. Each unique id produces a shareable #project/id link.
+// Optional media entries use {type: "image" | "video", src, caption, alt}.
+// Use a relative path such as media/daspi/contour.webp or an HTTPS URL.
+// Video entries can also include poster, captions (a .vtt path), and language.
+const collections = {
+  experimental: {
+    title: "Experimental Work",
+    description: "Facilities, instrumentation, and physical experiments."
+  },
+  computational: {
+    title: "Computational Work",
+    description: "Simulation, engineering software, and machine learning."
+  }
+};
+
+const projects = [
+  {
+    id: "daspi", group: "experimental", title: "DASPI Wind-Tunnel Research",
+    context: "Graduate research · ASU CMAT Lab",
+    summary: "Dynamic Aspiration for Pressure Imposition is a wind-tunnel facility for studying how prescribed wall-pressure distributions affect turbulent boundary layers.",
+    sections: [
+      ["My contribution", "I developed the wall-transpiration system, integrated high-speed particle image velocimetry (PIV) and wall-pressure measurements, and designed and ran experiments on flow separation and reattachment."],
+      ["Facility and measurements", "Eight reversible fans impose wall-pressure distributions along the test section. Twenty-seven bottom-wall taps measure static pressure. Four high-speed cameras capture overlapping PIV fields of view for the velocity measurements."],
+      ["Experiments", "One campaign varied the strength of a ramp-like adverse pressure gradient. A second used upstream suction and downstream blowing to establish three cases with progressively larger turbulent separation bubbles."]
+    ],
+    facts: [["Laboratory", "Complex Mixing and Advanced Turbulence Laboratory"], ["Test-section length", "1.42 m"], ["PIV free-stream velocity", "Approximately 5 m/s"]],
+    related: ["pressure-control", "piv-tools"]
+  },
+  {
+    id: "supersonic-jet", group: "experimental", title: "Mach 2.4 Supersonic Open-Jet Facility",
+    context: "Undergraduate thesis · RUAS",
+    summary: "An undergraduate thesis on converting an existing supersonic wind tunnel into an open-jet test facility.",
+    sections: [
+      ["My contribution", "I designed and fabricated converging–diverging and aerospike nozzles and upgraded the facility’s flow tubes, pressure instrumentation, and optical setup."],
+      ["Measurements", "I used Schlieren and shadowgraphy to capture shock diamonds and acquired mean wall-pressure data with a National Instruments data-acquisition system."]
+    ],
+    facts: [["Operating condition", "Mach 2.4"], ["Tools", "NI DAQ, LabVIEW, Arduino, MATLAB"]],
+    related: ["aerospike"]
+  },
+  {
+    id: "scramjet-experiments", group: "experimental", title: "High-Speed Internal Flows and Supersonic Combustion",
+    context: "Research internship · IISc Bangalore",
+    summary: "A research internship on high-speed internal flows and flame holding in supersonic combustion.",
+    sections: [["Research scope", "My work at the Indian Institute of Science focused on high-speed internal flows and research on flame-holding techniques in scramjet engines."]],
+    facts: [["Period", "July 2023 – July 2024"]],
+    related: ["scramjet-inlet"]
+  },
+  {
+    id: "zinc-cells", group: "experimental", title: "Zinc Battery Electrode and Cell Testing",
+    context: "Graduate research · ASU CES Lab",
+    summary: "Laboratory testing of candidate zinc anode materials for use in full cells.",
+    sections: [["My contribution", "I prepared slurries, coated electrodes, assembled coin cells, and performed charge–discharge tests. I analyzed test results from half-cell and full-cell configurations."]],
+    facts: [["Laboratory", "Clean Energy Systems Laboratory"], ["Methods", "Electrode preparation, coin-cell assembly, charge–discharge testing"]]
+  },
+  {
+    id: "vehicle-to-grid", group: "experimental", title: "Vehicle-to-Grid Power Transfer",
+    context: "Graduate research · ASU CES Lab",
+    summary: "Development of a lab-scale prototype for vehicle-to-grid power transfer.",
+    sections: [["Project scope", "I worked on a prototype at the Clean Energy Systems Laboratory to study power transfer between an electric vehicle and the grid at laboratory scale."]]
+  },
+  {
+    id: "clean-energy", group: "experimental", title: "Hydrogen and Ammonia Research",
+    context: "Graduate research · ASU CES Lab",
+    summary: "Research on hydrogen technologies, nitrogen reduction, and ammonia as a hydrogen carrier.",
+    sections: [["Research scope", "My work covered hydrogen fuel cells, electrocatalytic nitrogen reduction using a vanadium oxide catalyst, and the study of ammonia as a hydrogen carrier and how to produce it with clean energy."]]
+  },
+  {
+    id: "piv-tools", group: "computational", title: "MATLAB PIV Analysis Tools",
+    context: "Research software · MATLAB and DaVis",
+    summary: "MATLAB tools for processing time-resolved PIV exports and plotting mean flow and turbulence statistics.",
+    sections: [
+      ["Processing", "The workflow reads DaVis exports, averages instantaneous velocity fields, and computes quantities such as Reynolds stresses, turbulent kinetic energy, and flow-reversal probability."],
+      ["Visualization", "The tools produce velocity contours, streamlines, and profiles at selected streamwise or wall-normal locations. The DASPI figures use the boundary-layer thickness and free-stream velocity as reference scales."]
+    ],
+    related: ["daspi"]
+  },
+  {
+    id: "pressure-control", group: "computational", title: "Fan Control and Pressure Acquisition",
+    context: "Research software · MATLAB and NI DAQ",
+    summary: "A MATLAB interface for adjusting DASPI’s reversible fans and monitoring bottom-wall pressure during experiment setup.",
+    sections: [
+      ["Workflow", "The interface maps DAQ channels to physical pressure taps and displays the measured wall-pressure distribution alongside fan locations. This helps identify which fan settings affect a selected region."],
+      ["Analysis and export", "The workflow includes zero-offset correction, pressure statistics, and CSV export. A ramp-matching view supports comparison to candidate target pressure profiles while tuning the fans."]
+    ],
+    related: ["daspi"]
+  },
+  {
+    id: "fea-ml", group: "computational", title: "Displacement Prediction from FEA",
+    context: "Applied machine learning · MAE 551",
+    summary: "A course project using ANSYS simulations to develop a model for predicting displacement fields under different loads.",
+    sections: [
+      ["Data", "The starting dataset contains 50 two-dimensional, plane-stress static structural simulations. Data include exported numerical fields and displacement contour images."],
+      ["Scope", "Displacement is the initial prediction target. Planned dataset expansion varies loads, Young’s modulus, and thickness to evaluate performance over a wider range of conditions."]
+    ],
+    facts: [["Tools", "ANSYS and Python"], ["Initial dataset", "50 simulation cases"]]
+  },
+  {
+    id: "martian-entry", group: "computational", title: "Martian Re-entry Aerothermodynamics",
+    context: "Research internship · Experiqs",
+    summary: "Computational study of flow around a Martian re-entry vehicle under thermochemical nonequilibrium conditions.",
+    sections: [["Methods", "I used the SU2-NEMO solver with the Mutation++ library to model nonequilibrium gas effects in the re-entry flow."]],
+    facts: [["Period", "August – December 2024"], ["Tools", "SU2-NEMO and Mutation++"]]
+  },
+  {
+    id: "data-center-cooling", group: "computational", title: "Multiphase Modeling for Data Centers",
+    context: "Research internship · Experiqs",
+    summary: "ANSYS Fluent modeling of evaporation, condensation, and boiling for data center thermal management.",
+    sections: [["Project scope", "While at Experiqs, I worked on multiphase flow modeling for data center applications, with a focus on phase-change processes."]],
+    facts: [["Period", "August – December 2024"], ["Tool", "ANSYS Fluent"]]
+  },
+  {
+    id: "scramjet-inlet", group: "computational", title: "2D Scramjet Inlet Optimization",
+    context: "CFD · Genetic algorithms",
+    summary: "A geometry optimization study of a two-dimensional inlet, with total pressure recovery as the objective.",
+    sections: [["Approach", "I applied a genetic algorithm to compare candidate inlet geometries and study how the shape affected total pressure recovery. The work appeared at two conferences in 2023."]],
+    related: ["scramjet-experiments"]
+  },
+  {
+    id: "aerospike", group: "computational", title: "Aerospike Nozzle and Thrust Vectoring",
+    context: "CFD · Conference paper",
+    summary: "A numerical comparison of thrust vectoring approaches for full-length and truncated aerospike nozzles.",
+    sections: [["Approach", "I used ANSYS Fluent and SU2 to compare nozzle configurations and study thrust performance across nozzle pressure ratios."]],
+    facts: [["Presented at", "25th AIAA International Space Planes and Hypersonic Systems and Technologies Conference"]],
+    links: [{label: "Read the conference paper", url: "https://doi.org/10.2514/6.2023-3101"}],
+    related: ["supersonic-jet"]
+  },
+  {
+    id: "double-spike", group: "computational", title: "Double-Spike Bodies in Hypersonic Flow",
+    context: "Numerical aerothermodynamics",
+    summary: "A numerical study of how different double-spike configurations affect surface heating and drag in hypersonic flow.",
+    sections: [["Project scope", "The study compared configurations using heat loads and drag as the main quantities of interest."]]
+  },
+  {
+    id: "shock-interaction", group: "computational", title: "Edney Type IV Shock–Shock Interaction",
+    context: "High-speed flow · Numerical study",
+    summary: "A numerical study of an Edney Type IV shock interaction in hypersonic flow.",
+    sections: [["Research focus", "The study examined the shock structure that forms when an incident shock interacts with a bow shock in the Type IV regime."]]
+  },
+  {
+    id: "hall-thruster", group: "computational", title: "Hall-Effect Thruster Concept",
+    context: "Electric propulsion · Numerical design",
+    summary: "Design and numerical modeling of an 80 mN-class Hall-effect thruster concept for spacecraft propulsion.",
+    sections: [["Project scope", "The study focused on characterizing the magnetic field and evaluating the design against its thrust objective."]],
+    facts: [["Design target", "80 mN"]]
+  },
+  {
+    id: "aerothon-uav", group: "computational", title: "Blended-Wing-Body UAV Design",
+    context: "Student design competition · AEROTHON 2019",
+    summary: "A hybrid-powered blended-wing-body UAV design for high-altitude and long-endurance applications.",
+    sections: [["Project scope", "I worked on the vehicle concept for the SAE India AEROTHON design competition. The design combined a blended wing body with hybrid power."]]
+  }
+];
+
+const pages = {
+  coursework: {
+    title: "Coursework",
+    intro: "Courses in fluid mechanics, computation, controls, and advanced manufacturing.",
+    html: `
+      <section><h2>Fluids and aerodynamics</h2><ul><li>Analysis and Modeling of Fluid Flows</li><li>Graduate Fluid Mechanics</li><li>Applied CFD</li><li>Turbulence</li><li>Perturbation Methods</li></ul></section>
+      <section><h2>Computing, robotics, and autonomy</h2><ul><li>Linear Algebra</li><li>High Performance Computing</li><li>Modeling and Control of Robots</li><li>Autonomous Vehicle Systems</li><li>Applied Machine Learning for Mechanical and Aerospace Engineers · <a href="#project/fea-ml">Displacement Prediction from FEA</a></li></ul></section>
+      <section><h2>Manufacturing</h2><ul><li>Fundamentals of Laser-Based Metal Manufacturing Processes</li></ul></section>`
+  },
+  publications: {
+    title: "Publications & Talks",
+    intro: "Conference work on high-speed aerodynamics.",
+    html: `
+      <ul class="publications">
+        <li><a href="#project/scramjet-inlet"><strong>Optimization of 2D Scramjet Inlet</strong></a><p>Vivekanand Nagaral, Aditya Jadhav, and Gopalakrishna N · 14th Asian CFD Conference, Bengaluru · 2023</p></li>
+        <li><a href="https://doi.org/10.2514/6.2023-3101"><strong>Study of Aerospike Nozzle and its Thrust Vectoring Characteristics</strong></a><p>Vivekanand Nagaral, Rohit R, and Gopalakrishna N · 25th AIAA International Space Planes and Hypersonic Systems and Technologies Conference, Bengaluru · 2023</p></li>
+        <li><a href="#project/scramjet-inlet"><strong>Optimization of 2D Scramjet Inlet</strong></a><p>Vivekanand Nagaral and Gopalakrishna N · 7th National Symposium on Shock Waves, Ahmedabad · 2023</p></li>
+      </ul>`
+  },
+  about: {
+    title: "About",
+    intro: "I’m Vivekanand Nagaral, a PhD researcher in aerospace engineering at Arizona State University.",
+    html: `
+      <section><h2>Research</h2><p>At the Complex Mixing and Advanced Turbulence Laboratory, I study how pressure gradients affect turbulent boundary-layer separation and reattachment. My work combines wind-tunnel development, wall-pressure instrumentation, and high-speed particle image velocimetry.</p><p>I’ve also worked on high-speed aerodynamic and clean-energy research, and I develop software for working with experimental and simulation data.</p></section>
+      <section><h2>Education</h2><ul><li>Arizona State University · PhD in Aerospace Engineering, in progress</li><li>M. S. Ramaiah University of Applied Sciences · BTech in Aerospace Engineering, 2023</li></ul><p><a href="#coursework">Browse coursework</a></p></section>
+      <section><h2>Experience</h2><ul><li>Graduate Service Assistant · ASU Complex Mixing and Advanced Turbulence Laboratory and Clean Energy Systems Laboratory</li><li>Research Intern · Experiqs, 2024</li><li>Research Intern · Indian Institute of Science, 2023–2024</li></ul></section>`
+  }
+};
+
+const projectById = new Map(projects.map(project => [project.id, project]));
+const home = document.querySelector("#home-page");
+const internal = document.querySelector("#internal-page");
+const nav = document.querySelectorAll("[data-nav]");
+const collectionList = document.querySelector("#collections");
+
+function escapeHtml(value) {
+  const characters = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value).replace(/[&<>"']/g, character => characters[character]);
+}
+
+function assetUrl(path) {
+  if (typeof path !== "string" || !path.trim()) return null;
+  try {
+    const url = new URL(path, document.baseURI);
+    if (url.protocol === "https:" || url.protocol === "http:") return escapeHtml(path);
+    if (url.protocol === "file:" && location.protocol === "file:" && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(path.trim())) {
+      return escapeHtml(path);
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function projectUrl(project) {
+  return "#project/" + encodeURIComponent(project.id);
+}
+
+function projectLink(project) {
+  return `<a class="project-link" href="${projectUrl(project)}">
+    <span class="project-title">${escapeHtml(project.title)}</span>
+    <span class="meta">${escapeHtml(project.context)}</span>
+    <span class="project-arrow" aria-hidden="true">↗</span>
+  </a>`;
+}
+
+document.querySelector("#project-count").textContent = projects.length + " projects";
+collectionList.innerHTML = Object.entries(collections).map(([id, collection]) => `
+  <section class="collection" id="${id}" data-id="${id}" aria-labelledby="${id}-title">
+    <header class="collection-header">
+      <h3 id="${id}-title" tabindex="-1">${escapeHtml(collection.title)}</h3>
+      <p>${escapeHtml(collection.description)}</p>
+    </header>
+    <ul class="project-list">${projects.filter(project => project.group === id).map(project => "<li>" + projectLink(project) + "</li>").join("")}</ul>
+  </section>`).join("");
+
+function mediaFigure(item) {
+  const src = assetUrl(item.src);
+  if (!src) return "";
+  const caption = escapeHtml(item.caption || "");
+  let content;
+  if (item.type === "image") {
+    const alt = escapeHtml(item.alt || item.caption || "");
+    content = `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"></a>`;
+  } else if (item.type === "video") {
+    const poster = assetUrl(item.poster);
+    const captions = assetUrl(item.captions);
+    content = `<video controls playsinline preload="metadata" src="${src}" aria-label="${caption || "Project video"}"${poster ? ` poster="${poster}"` : ""}>
+      ${captions ? `<track kind="captions" src="${captions}" srclang="${escapeHtml(item.language || "en")}" label="${escapeHtml(item.captionLabel || "English")}" default>` : ""}
+      <a href="${src}">Open the project video</a>
+    </video>`;
+  } else {
+    return "";
+  }
+  return `<figure>${content}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
+}
+
+function showProject(project) {
+  const group = collections[project.group];
+  const sections = project.sections.map(([title, copy]) =>
+    `<section><h2>${escapeHtml(title)}</h2><p>${escapeHtml(copy)}</p></section>`).join("");
+  const facts = (project.facts || []).map(([label, value]) =>
+    `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join("");
+  const links = (project.links || []).flatMap(link => {
+    const url = assetUrl(link.url);
+    return url ? [`<li><a href="${url}">${escapeHtml(link.label)}</a></li>`] : [];
+  }).join("");
+  const media = (project.media || []).map(mediaFigure).join("");
+  const related = (project.related || []).map(id => projectById.get(id)).filter(Boolean)
+    .map(item => `<li><a href="${projectUrl(item)}">${escapeHtml(item.title)}</a></li>`).join("");
+
+  internal.innerHTML = `
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="#work">Work</a><span aria-hidden="true">/</span><a href="#${project.group}">${escapeHtml(group.title)}</a>
+    </nav>
+    <article>
+      <header class="detail-heading">
+        <p class="meta">${escapeHtml(project.context)}</p>
+        <h1 tabindex="-1">${escapeHtml(project.title)}</h1>
+        <p class="lead">${escapeHtml(project.summary)}</p>
+      </header>
+      <div class="detail-grid">
+        <div class="body-copy">
+          ${sections}
+          ${links ? `<section><h2>Project links</h2><ul>${links}</ul></section>` : ""}
+          ${related ? `<section><h2>Related work</h2><ul>${related}</ul></section>` : ""}
+        </div>
+        ${facts ? `<aside aria-label="Project facts"><dl class="facts">${facts}</dl></aside>` : ""}
+      </div>
+      ${media ? `<section class="media" aria-labelledby="media-title"><h2 id="media-title">Figures and recordings</h2><div class="media-grid">${media}</div></section>` : ""}
+    </article>
+    <nav class="detail-nav" aria-label="Project navigation"><a href="#${project.group}">← Back to ${escapeHtml(group.title)}</a></nav>`;
+}
+
+function showPage(page) {
+  internal.innerHTML = `
+    <div class="breadcrumb"><a href="#home">← Home</a></div>
+    <article>
+      <header class="detail-heading"><h1 tabindex="-1">${escapeHtml(page.title)}</h1><p class="lead">${escapeHtml(page.intro)}</p></header>
+      <div class="detail-grid"><div class="body-copy">${page.html}</div></div>
+    </article>`;
+}
+
+function navigate(moveFocus = true) {
+  const route = location.hash.slice(1);
+  const project = route.startsWith("project/") ? projectById.get(route.slice("project/".length)) : null;
+  const page = Object.hasOwn(pages, route) ? pages[route] : null;
+  const collection = Object.hasOwn(collections, route) ? route : null;
+  const work = route === "work" || Boolean(collection) || Boolean(project);
+  const unknown = !project && !page && !collection && !["", "home", "work", "main"].includes(route);
+  const showInternal = Boolean(project || page || unknown);
+
+  home.hidden = showInternal;
+  internal.hidden = !showInternal;
+  document.title = (project?.title || page?.title || "Engineering Portfolio") + " — Vivekanand Nagaral";
+  for (const link of nav) {
+    const active = link.dataset.nav === (work ? "work" : route);
+    if (active) link.setAttribute("aria-current", link.hash === location.hash ? "page" : "location");
+    else link.removeAttribute("aria-current");
+  }
+
+  if (showInternal) {
+    if (project) showProject(project);
+    else showPage(page || {title: "Page unavailable", intro: "Choose a project from the archive.", html: '<p><a href="#work">Browse the project archive</a></p>'});
+    window.scrollTo(0, 0);
+    if (moveFocus) internal.querySelector("h1").focus({preventScroll: true});
+    return;
+  }
+
+  if (work) {
+    const target = document.getElementById(collection ? collection + "-title" : "work-title");
+    if (moveFocus) target.focus({preventScroll: true});
+    target.scrollIntoView({block: "start"});
+  } else if (route === "main") {
+    document.querySelector("#main").focus();
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+
+// The skip link moves focus without changing the current project URL.
+document.querySelector(".skip").addEventListener("click", event => {
+  event.preventDefault();
+  document.querySelector("#main").focus();
+});
+window.addEventListener("hashchange", () => navigate());
+navigate(false);
+
+// Draw a decorative streamline field from an analytic potential-flow model.
+const canvas = document.querySelector("#streamlines");
+function drawStreamlines() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(canvas.width / 680, canvas.height / 480);
+
+  const background = ctx.createRadialGradient(295, 250, 20, 350, 240, 460);
+  background.addColorStop(0, "#30584c");
+  background.addColorStop(1, "#162923");
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, 680, 480);
+  ctx.strokeStyle = "rgba(219, 227, 195, 0.10)";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  for (let x = 10; x < 680; x += 30) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 480);
+  }
+  for (let y = 15; y < 480; y += 30) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(680, y);
+  }
+  ctx.stroke();
+
+  function point(x, psi) {
+    const radius = 81;
+    let low = 0;
+    let high = 275;
+    for (let n = 0; n < 23; n++) {
+      const y = (low + high) / 2;
+      if (y * (1 - radius ** 2 / (x * x + y * y)) < Math.abs(psi)) low = y;
+      else high = y;
+    }
+    const y = (low + high) / 2 * Math.sign(psi);
+    return [x + 274, 230 + y * 0.75 + x * 0.112 + Math.sin(x / 142) * 11];
+  }
+
+  for (let index = -27; index <= 27; index++) {
+    if (index === 0) continue;
+    const psi = Math.sign(index) * (2 + Math.abs(index) ** 1.14 * 5.15);
+    const highlight = index === -1 || index === 1 || index === 7;
+    ctx.strokeStyle = highlight ? "#efb993" : index % 5 === 0 ? "#ccdfc9" : "rgba(190, 214, 183, 0.52)";
+    ctx.lineWidth = highlight ? 1.35 : 0.78;
+    ctx.beginPath();
+    for (let x = -275; x <= 409; x += 2) {
+      const [px, py] = point(x, psi);
+      if (x === -275) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.translate(274, 230);
+  ctx.rotate(0.18);
+  const foil = ctx.createLinearGradient(0, -64, 0, 64);
+  foil.addColorStop(0, "#f2d4ac");
+  foil.addColorStop(0.55, "#cd9c75");
+  foil.addColorStop(1, "#955c48");
+  ctx.fillStyle = foil;
+  ctx.ellipse(0, 0, 81, 60, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#edd5ac";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "rgba(246, 218, 167, 0.22)";
+  for (let i = 2; i < 1200; i++) {
+    const x = i * 123.781 % 680;
+    const y = i * 67.913 % 480;
+    ctx.fillRect(x, y, 1, 1);
+  }
+}
+
+new ResizeObserver(drawStreamlines).observe(canvas);
+drawStreamlines();
+</script>
+</body>
+</html>
