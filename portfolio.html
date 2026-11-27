@@ -49,7 +49,10 @@
     overflow: hidden; pointer-events: none;
     background: radial-gradient(ellipse at 76% 42%, #182d48 0%, #101c2f 44%, var(--paper) 83%);
   }
-  .flow-field canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .flow-field canvas {
+    position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+    transform: translateY(var(--flow-lift, 0px)); opacity: var(--flow-opacity, 1);
+  }
   .flow-field::after {
     position: absolute; content: ""; inset: 0;
     background:
@@ -77,7 +80,18 @@
   .flow-controls button { font: .75rem var(--mono); color: var(--ink); border: 1px solid var(--line); border-radius: 2px; padding: .42rem .65rem; background: var(--surface); cursor: pointer; }
   .flow-controls button:hover { border-color: var(--accent); }
 
-  .work { border-top: 1px solid var(--line); padding: 2.1rem 0 4.5rem; }
+  .work { position: relative; border-top: 1px solid var(--line); padding: 2.1rem 0 4.5rem; }
+  .work-streamline { position: absolute; inset: -1px 0 auto; height: 6px; overflow: hidden; pointer-events: none; }
+  .work-streamline.is-sweeping::after {
+    content: ""; display: block; width: 26%; height: 2px;
+    background: linear-gradient(90deg, transparent, #71bbd0 64%, #d3f4fa 94%, transparent);
+    animation: streamline-sweep 480ms cubic-bezier(.2,.7,.35,1) both;
+  }
+  @keyframes streamline-sweep {
+    from { transform: translateX(-100%); }
+    12% { opacity: 1; }
+    to { transform: translateX(385%); opacity: 0; }
+  }
   .section-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: 1.5rem; }
   .section-heading h2 { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.045em; }
   .collections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.3rem, 3vw, 2.5rem); align-items: start; }
@@ -90,6 +104,7 @@
   .project-list li { border-top: 1px solid var(--line); }
   .project-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .32rem 1rem; padding: .95rem clamp(1.2rem, 2.5vw, 1.8rem); text-decoration: none; transition: background .2s ease; }
   .project-title { font-size: 1rem; font-weight: 590; line-height: 1.24; }
+  .project-list .project-title { justify-self: start; }
   .project-link .meta { font-size: .72rem; letter-spacing: 0; }
   .project-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--accent); }
   .collection[data-id="computational"] .project-arrow { color: var(--warm); }
@@ -100,7 +115,24 @@
   .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin-bottom: 2.5rem; font-size: .86rem; color: var(--muted); }
   .detail-heading { padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
   .detail-heading > .meta { color: var(--accent); }
-  .detail-heading h1 { font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -.06em; margin: .55rem 0 1rem; max-width: 20ch; overflow-wrap: anywhere; }
+  .detail-heading h1 { font-size: clamp(2.5rem, 6vw, 5rem); letter-spacing: -.06em; margin: .55rem 0 1rem; max-width: 20ch; width: fit-content; overflow-wrap: anywhere; }
+  .transition-title { view-transition-name: project-title; }
+  ::view-transition-group(root), ::view-transition-group(project-title) {
+    animation-duration: 300ms; animation-timing-function: cubic-bezier(.2,.75,.3,1);
+  }
+  .project-pulse .detail-heading { position: relative; }
+  .project-pulse .detail-heading::after {
+    content: ""; position: absolute; inset: auto 0 -1px; height: 2px;
+    background: linear-gradient(90deg, transparent, #71bbd0 65%, #d3f4fa 94%, transparent) 0 0 / 28% 100% no-repeat;
+    animation: project-streamline 300ms ease-out both;
+  }
+  .project-pulse .detail-heading .lead { animation: project-summary 260ms ease-out both; }
+  @keyframes project-streamline {
+    from { background-position-x: -40%; opacity: 0; }
+    45% { opacity: 1; }
+    to { background-position-x: 145%; opacity: 0; }
+  }
+  @keyframes project-summary { from { opacity: 0; } to { opacity: 1; } }
   .detail-heading .lead { max-width: 67ch; }
   .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, .39fr); gap: 1.4rem clamp(2rem, 6vw, 5rem); margin-top: 2rem; }
   .body-copy { max-width: 67ch; }
@@ -158,6 +190,9 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .project-link { transition: none; }
+    .flow-field canvas { transform: none; opacity: 1; }
+    .work-streamline.is-sweeping::after, .project-pulse .detail-heading::after { content: none; }
+    .project-pulse .detail-heading .lead { animation: none; }
   }
 </style>
 </head>
@@ -199,6 +234,7 @@
       </div>
     </section>
     <section id="work" class="work wrap" aria-labelledby="work-title">
+      <div class="work-streamline" aria-hidden="true"></div>
       <div class="section-heading"><h2 id="work-title" tabindex="-1">Project archive</h2><p class="meta" id="project-count"></p></div>
       <div class="collections" id="collections"></div>
     </section>
@@ -529,7 +565,7 @@ function showProject(project) {
       </div>
       ${media ? `<section class="media" aria-labelledby="media-title"><h2 id="media-title">Figures and recordings</h2><div class="media-grid">${media}</div></section>` : ""}
     </article>
-    <nav class="detail-nav" aria-label="Project navigation"><a href="#${project.group}">← Back to ${escapeHtml(group.title)}</a></nav>`;
+    <nav class="detail-nav" aria-label="Project navigation"><a href="#${project.group}" data-return-to-archive>← Back to ${escapeHtml(group.title)}</a></nav>`;
 }
 
 function showPage(page) {
@@ -542,16 +578,21 @@ function showPage(page) {
 }
 
 let routeTransition;
+let onRouteChange;
 
 function animateView(view) {
-  if (reduceMotion.matches || !view.animate) return;
+  if (!view.animate) return;
+  if (reduceMotion.matches) {
+    routeTransition = view.animate([{opacity: .72}, {opacity: 1}], {duration: 120, easing: "ease-out"});
+    return;
+  }
   routeTransition = view.animate(
     [{opacity: .45, transform: "translateY(9px)"}, {opacity: 1, transform: "translateY(0)"}],
     {duration: 320, easing: "cubic-bezier(.2,.75,.3,1)"}
   );
 }
 
-function navigate(moveFocus = true) {
+function navigate({moveFocus = true, archivePosition, sharedTransition = false} = {}) {
   const route = location.hash.slice(1);
   const project = route.startsWith("project/") ? projectById.get(route.slice("project/".length)) : null;
   const page = Object.hasOwn(pages, route) ? pages[route] : null;
@@ -565,6 +606,7 @@ function navigate(moveFocus = true) {
   main.dataset.view = showInternal ? "internal" : "home";
   home.hidden = showInternal;
   internal.hidden = !showInternal;
+  internal.classList.toggle("project-pulse", Boolean(project) && moveFocus && !reduceMotion.matches);
   document.title = (project?.title || page?.title || "Engineering Portfolio") + " — Vivekanand Nagaral";
   for (const link of nav) {
     const active = link.dataset.nav === (work ? "work" : route);
@@ -578,20 +620,84 @@ function navigate(moveFocus = true) {
     window.scrollTo(0, 0);
     if (moveFocus) {
       internal.querySelector("h1").focus({preventScroll: true});
-      animateView(internal);
+      if (!sharedTransition) animateView(internal);
     }
+    onRouteChange?.();
     return;
   }
 
-  if (moveFocus && wasInternal) animateView(home);
-  if (work) {
+  if (moveFocus && wasInternal && !sharedTransition) animateView(home);
+  if (archivePosition) {
+    window.scrollTo(0, archivePosition.top);
+    if (moveFocus) archiveCards.get(archivePosition.project)?.focus({preventScroll: true});
+  } else if (work) {
     const target = document.getElementById(collection ? collection + "-title" : "work-title");
     if (moveFocus) target.focus({preventScroll: true});
-    target.scrollIntoView({block: "start"});
+    const section = collection ? target : document.getElementById("work");
+    section.scrollIntoView({block: "start"});
   } else if (route === "main") {
     document.querySelector("#main").focus();
   } else {
     window.scrollTo(0, 0);
+  }
+  onRouteChange?.();
+}
+
+const archiveCards = new Map(
+  [...collectionList.querySelectorAll(".project-list .project-link")].map(link => [link.hash, link])
+);
+let renderedHash = location.hash;
+let requestedHash = renderedHash;
+let activeViewTransition;
+let transitionTitle;
+let navigationSequence = 0;
+
+function setTransitionTitle(title) {
+  transitionTitle?.classList.remove("transition-title");
+  transitionTitle = title;
+  transitionTitle?.classList.add("transition-title");
+}
+
+function requestRoute(force = false) {
+  const hash = location.hash;
+  if (!force && hash === requestedHash) return;
+  const previousRequest = requestedHash;
+  requestedHash = hash;
+  const sequence = ++navigationSequence;
+  const position = history.state?.portfolioArchivePosition;
+  const returning = Number.isFinite(position?.top) &&
+    (position.project === renderedHash || position.project === previousRequest)
+    ? position : null;
+  const opening = !home.hidden && history.state?.portfolioArchiveProject === hash;
+  const title = opening
+    ? archiveCards.get(hash)?.querySelector(".project-title")
+    : returning && home.hidden && internal.querySelector("h1");
+
+  activeViewTransition?.skipTransition();
+  activeViewTransition = null;
+  setTransitionTitle(null);
+  const useShared = Boolean(title && !reduceMotion.matches && document.startViewTransition);
+
+  function update() {
+    if (sequence !== navigationSequence || hash !== location.hash) return;
+    navigate({archivePosition: returning, sharedTransition: useShared});
+    renderedHash = hash;
+    if (useShared) setTransitionTitle(opening
+      ? internal.querySelector("h1")
+      : archiveCards.get(returning.project)?.querySelector(".project-title"));
+  }
+
+  if (useShared) {
+    setTransitionTitle(title);
+    const transition = document.startViewTransition(update);
+    activeViewTransition = transition;
+    Promise.allSettled([transition.ready, transition.finished]).then(() => {
+      if (activeViewTransition !== transition) return;
+      activeViewTransition = null;
+      setTransitionTitle(null);
+    });
+  } else {
+    update();
   }
 }
 
@@ -600,8 +706,66 @@ document.querySelector(".skip").addEventListener("click", event => {
   event.preventDefault();
   document.querySelector("#main").focus();
 });
-window.addEventListener("hashchange", () => navigate());
-navigate(false);
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const link = event.target.closest?.('a[href^="#"]');
+  if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+
+  event.preventDefault();
+  const hash = link.hash;
+  if (link.hasAttribute("data-return-to-archive") && history.state?.portfolioArchiveProject === location.hash) {
+    history.back();
+    return;
+  }
+  if (hash === location.hash) {
+    requestRoute(true);
+    return;
+  }
+
+  const fromArchive = !home.hidden && archiveCards.get(hash) === link;
+  if (fromArchive) {
+    history.replaceState({
+      ...history.state,
+      portfolioArchivePosition: {project: hash, top: window.scrollY}
+    }, "");
+  }
+  history.pushState(fromArchive ? {portfolioArchiveProject: hash} : null, "", hash);
+  requestRoute();
+});
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.addEventListener("hashchange", () => requestRoute());
+window.addEventListener("popstate", () => requestRoute());
+navigate({moveFocus: false});
+
+function setupScrollEffects() {
+  const field = document.querySelector(".flow-field");
+  const hero = document.querySelector(".hero");
+  const divider = document.querySelector(".work-streamline");
+  let scrollFrame = 0;
+
+  function update() {
+    scrollFrame = 0;
+    const progress = hero.offsetHeight ? Math.max(0, Math.min(1, window.scrollY / hero.offsetHeight)) : 0;
+    field.style.setProperty("--flow-lift", `${-28 * progress}px`);
+    field.style.setProperty("--flow-opacity", 1 - .68 * progress);
+  }
+  window.addEventListener("scroll", () => {
+    if (!home.hidden && !scrollFrame && !reduceMotion.matches) scrollFrame = requestAnimationFrame(update);
+  }, {passive: true});
+  reduceMotion.addEventListener("change", update);
+  update();
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || reduceMotion.matches) return;
+      divider.classList.add("is-sweeping");
+      observer.disconnect();
+    }, {rootMargin: "0px 0px -9% 0px"});
+    observer.observe(divider);
+  }
+}
+
+setupScrollEffects();
 
 // Draw the four scenes from the revised Scales of Turbulence preview.
 function setupTurbulenceBackground() {
@@ -1180,10 +1344,10 @@ function setupTurbulenceBackground() {
     updateAnimation();
   });
   document.addEventListener("visibilitychange", updateAnimation);
-  window.addEventListener("hashchange", () => {
+  onRouteChange = () => {
     if (!home.hidden) resize();
     updateAnimation();
-  });
+  };
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting && entry.intersectionRatio >= 0.08;
