@@ -57,6 +57,7 @@
       linear-gradient(0deg, var(--paper), transparent 26%);
   }
   #main[data-view="internal"] .flow-field { opacity: .32; height: 390px; }
+  #main[data-view="internal"] .flow-field canvas { visibility: hidden; }
   .hero { min-height: 570px; display: grid; align-content: center; position: relative; padding-block: 4.25rem 6rem; }
   .affiliation, .meta { color: var(--muted); font: .75rem/1.5 var(--mono); letter-spacing: .045em; }
   .affiliation { display: flex; gap: .65rem; align-items: center; color: var(--accent); text-transform: uppercase; }
@@ -70,6 +71,9 @@
   .text-link { font-size: .875rem; }
   .text-link:hover { color: var(--accent); }
   .flow-controls { display: flex; align-items: center; gap: .65rem 1rem; flex-wrap: wrap; justify-content: flex-end; position: absolute; inset: auto 0 1.5rem auto; }
+  .flow-caption { display: grid; gap: .1rem; text-align: right; }
+  .flow-caption > span:first-child { text-transform: uppercase; font-size: .66rem; }
+  #flow-stage { color: var(--ink); }
   .flow-controls button { font: .75rem var(--mono); color: var(--ink); border: 1px solid var(--line); border-radius: 2px; padding: .42rem .65rem; background: var(--surface); cursor: pointer; }
   .flow-controls button:hover { border-color: var(--accent); }
 
@@ -144,6 +148,7 @@
         linear-gradient(0deg, var(--paper), transparent 20%);
     }
     .flow-controls { inset: auto auto 1.45rem 0; justify-content: flex-start; }
+    .flow-caption { text-align: left; }
     .collections, .detail-grid { grid-template-columns: 1fr; }
     .detail-grid aside { padding-top: 1rem; border-top: 1px solid var(--line); }
     .facts { border: 0; padding: 0; }
@@ -172,8 +177,7 @@
 </header>
 <main id="main" tabindex="-1">
   <div class="flow-field" aria-hidden="true">
-    <canvas id="streamlines"></canvas>
-    <canvas id="flow-vectors"></canvas>
+    <canvas id="turbulence-canvas"></canvas>
   </div>
   <div id="home-page">
     <section class="hero wrap" aria-labelledby="home-title">
@@ -187,8 +191,11 @@
         </div>
       </div>
       <div class="flow-controls">
-        <span class="meta">Illustrative flow field</span>
-        <button id="toggle-flow" type="button" hidden>Pause flow</button>
+        <span class="meta flow-caption" hidden>
+          <span>Scales of turbulence</span>
+          <span id="flow-stage">Near-wall streaks</span>
+        </span>
+        <button id="toggle-flow" type="button" hidden>Pause animation</button>
       </div>
     </section>
     <section id="work" class="work wrap" aria-labelledby="work-title">
@@ -596,178 +603,573 @@ document.querySelector(".skip").addEventListener("click", event => {
 window.addEventListener("hashchange", () => navigate());
 navigate(false);
 
-// Render an illustrative flow field. The arrows follow the same curves as the
-// static streamlines, which are computed once per resize.
-function setupFlowField() {
+// Draw the four scenes from the revised Scales of Turbulence preview.
+function setupTurbulenceBackground() {
   const field = document.querySelector(".flow-field");
-  const canvas = document.querySelector("#streamlines");
-  const vectors = document.querySelector("#flow-vectors");
+  const canvas = document.querySelector("#turbulence-canvas");
+  const caption = document.querySelector(".flow-caption");
+  const stageLabel = document.querySelector("#flow-stage");
   const toggle = document.querySelector("#toggle-flow");
-  const ink = canvas.getContext("2d");
-  const motion = vectors.getContext("2d");
-  if (!ink || !motion) return;
+  const layer = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", {alpha: false});
+  const next = layer.getContext("2d", {alpha: false});
+  if (!ctx || !next) return;
 
-  const startX = -795;
-  const endX = 470;
-  const step = 5;
-  const steps = (endX - startX) / step;
-  const radius = 78;
-  let tracers = [];
-  let width = 0;
-  let height = 0;
+  const stageLength = 7;
+  const transition = 1.8;
+  const tau = 2 * Math.PI;
+  const centerX = 864;
+  const centerY = 352;
+  let viewport;
+
+  function random(seed) {
+    const value = Math.sin(seed * 127.178 + 3.834) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  function clamp(x) {
+    return Math.min(1, Math.max(0, x));
+  }
+
+  function ease(x) {
+    const n = clamp(x);
+    return n * n * (3 - 2 * n);
+  }
+
+  function alpha(rgb, amount) {
+    return `rgba(${rgb},${clamp(amount)})`;
+  }
+
+  function halo(g, x, y, radius, rgb, amount) {
+    const glow = g.createRadialGradient(x, y, 0, x, y, radius);
+    glow.addColorStop(0, alpha(rgb, amount));
+    glow.addColorStop(0.45, alpha(rgb, amount * 0.45));
+    glow.addColorStop(1, alpha(rgb, 0));
+    g.fillStyle = glow;
+    g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function path(g, from, to, count, point) {
+    g.beginPath();
+    for (let step = 0; step <= count; step++) {
+      const {x, y} = point(from + (to - from) * step / count);
+      if (step === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+
+  function ellipse(g, x, y, rx, ry, angle = 0, start = 0, end = tau) {
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, angle, start, end);
+  }
+
+  function base(g, t, celestial = false) {
+    const {left, top, width, height} = viewport;
+    g.fillStyle = "#080e19";
+    g.fillRect(left - 1, top - 1, width + 2, height + 2);
+    halo(g, 960, 360, 720, "36,73,116", 0.24);
+    if (!celestial) return;
+    for (let n = 1; n <= 175; n++) {
+      const x = left + random(n * 2) * width;
+      const y = top + random(n * 2 + 1) * height;
+      const bright = n % 19 === 0;
+      const size = bright ? 1.8 : n % 6 === 0 ? 1.25 : 0.8;
+      const a = bright ? 0.54 : 0.12 + random(n * 11) * 0.23;
+      g.fillStyle = alpha("177,212,244", a * (0.88 + 0.12 * Math.cos(n + t * 0.28)));
+      g.fillRect(x, y, size, size);
+    }
+  }
+
+  function camera(g, t, start, end, x, y) {
+    const progress = ease((t + 1.8) / 8.8);
+    const scale = start + (end - start) * progress;
+    g.translate(x, y);
+    g.scale(scale, scale);
+  }
+
+  function drawNearWall(g, t) {
+    base(g, t);
+    halo(g, 902, 417, 475, "24,102,144", 0.35);
+    g.save();
+    camera(g, t, 1.24, 0.98, centerX, 378);
+    const wall = g.createLinearGradient(0, 52, 0, 255);
+    wall.addColorStop(0, "#152e44");
+    wall.addColorStop(1, "#0a1522");
+    g.fillStyle = wall;
+    g.beginPath();
+    g.moveTo(-615, 162);
+    g.lineTo(290, -26);
+    g.lineTo(590, 118);
+    g.lineTo(-255, 348);
+    g.closePath();
+    g.fill();
+
+    g.strokeStyle = alpha("137,206,226", 0.14);
+    g.lineWidth = 0.8;
+    for (let i = 0; i < 9; i++) {
+      const offset = i * 21;
+      path(g, -560, 485, 1, x => ({x: x + offset * 0.94, y: 54 - x * 0.21 + offset}));
+    }
+    for (let i = -5; i <= 6; i++) {
+      const x = i * 108 + 28;
+      path(g, 0, 182, 1, y => ({x: x + y * 0.94, y: 55 - x * 0.21 + y}));
+    }
+
+    function streak(x, row) {
+      const phase = random(row * 11) * tau;
+      const envelope = 0.66 + 0.34 * Math.cos(x * 0.003 + phase);
+      const wave = (4.6 * Math.sin(x * 0.017 - t * 1.05 + phase) +
+        2.8 * Math.sin(x * 0.036 - t * 1.61 + phase * 3)) * envelope;
+      return {
+        x: x + row * 2.7,
+        y: 1 - x * 0.205 + row * 6.2 + wave + 12 * Math.sin(row / 7)
+      };
+    }
+    for (let row = -24; row <= 19; row++) {
+      const color = row % 8 === 0 ? "198,248,255" : "92,192,233";
+      const opacity = 0.12 + random(row + 29) * 0.3;
+      const streakInk = g.createLinearGradient(-497, 0, 490, 0);
+      streakInk.addColorStop(0, alpha(color, 0));
+      streakInk.addColorStop(0.25, alpha(color, opacity));
+      streakInk.addColorStop(0.73, alpha(color, opacity * 0.9));
+      streakInk.addColorStop(1, alpha(color, 0));
+      g.strokeStyle = streakInk;
+      g.lineWidth = row % 8 === 0 ? 1.55 : 0.9;
+      path(g, -520, 520, 119, x => streak(x, row));
+    }
+
+    for (let i = 1; i <= 53; i++) {
+      const row = Math.floor(random(i * 2 + 180) * 44) - 24;
+      const cycle = ((random(i * 5 + 1) + t * (0.065 + random(i) * 0.065)) % 1 + 1) % 1;
+      const x = -505 + cycle * 1000;
+      g.strokeStyle = alpha("199,249,255", Math.sin(cycle * Math.PI) * 0.68);
+      g.lineWidth = 0.85;
+      path(g, x, x + 18 + random(i + 91) * 37, 8, position => streak(position, row));
+    }
+    g.restore();
+  }
+
+  function vortex(g, {x, y, radius, spin, turns = 2.45, shear = 0.14, color, opacity}, t, bands = 25) {
+    const angle = spin + t * 0.055;
+    const rotate = Math.cos(angle);
+    const lean = Math.sin(angle);
+    g.save();
+    g.translate(x, y);
+    const span = tau * turns;
+
+    function point(a, strand) {
+      const fade = a / span;
+      const ripple = 1 + 0.048 * Math.sin(a * 3.1 - t * 0.92 + strand * 0.13) +
+        0.021 * Math.sin(a * 7 - t * 0.62 + strand);
+      const r = radius * (0.12 + 0.88 * Math.pow(fade, 1.27)) * ripple;
+      const u = Math.cos(a + strand * 0.037) * r;
+      const v = Math.sin(a + strand * 0.037) * r;
+      const spread = strand * (0.65 + fade * 1.48);
+      return {
+        x: (u * rotate - v * lean) * (1 + shear) + fade * fade * strand * 0.8,
+        y: (u * lean + v * rotate) * (1 - shear) + spread
+      };
+    }
+    for (let band = 0; band < bands; band++) {
+      const strand = band - bands / 2;
+      g.lineWidth = band % 8 === 0 ? 1.8 : 0.92;
+      g.strokeStyle = alpha(color, opacity * (0.38 + random(band + 300) * 0.58));
+      path(g, 0.5 + random(band + 30) * 1.8, span - random(band + 3) * 0.6, 94, a => point(a, strand));
+    }
+    for (let i = 1; i <= 15; i++) {
+      const cycle = ((random(i + 133) + t * (0.075 + random(i * 3) * 0.035)) % 1 + 1) % 1;
+      const a = span * (1 - cycle);
+      const strand = (random(i * 10) - 0.5) * bands;
+      g.lineWidth = 1.2;
+      g.strokeStyle = alpha(color, opacity * 1.7 * Math.sin(Math.PI * cycle));
+      path(g, a, a + 0.41, 8, theta => point(theta, strand));
+    }
+    g.restore();
+  }
+
+  // Schematic side view. x increases downstream and height is measured from the
+  // wall. Speeds below are visual units per second.
+  function wallY(x) {
+    return 165 - x * 0.071;
+  }
+
+  function meanFlow(height) {
+    return 176 * (1 - Math.exp(-height / 64));
+  }
+
+  function wrap01(x) {
+    return x - Math.floor(x);
+  }
+
+  const boundaryEddies = [
+    {height: 31, radius: 18, start: .13, phase: 1.4, opacity: .43},
+    {height: 42, radius: 25, start: .38, phase: 2.4, opacity: .44},
+    {height: 36, radius: 21, start: .59, phase: 3.9, opacity: .58},
+    {height: 48, radius: 28, start: .77, phase: 2.6, opacity: .5},
+    {height: 83, radius: 44, start: .16, phase: 2.7, opacity: .60},
+    {height: 96, radius: 56, start: .42, phase: 1.9, opacity: .57},
+    {height: 72, radius: 42, start: .71, phase: 4.1, opacity: .71},
+    {height: 144, radius: 79, start: .19, phase: 2.6, opacity: .47},
+    {height: 158, radius: 87, start: .52, phase: 3.7, opacity: .55},
+    {height: 128, radius: 70, start: .84, phase: .6, opacity: .46}
+  ];
+
+  function eddiesAt(t) {
+    const travel = 1490;
+    return boundaryEddies.map((eddy, index) => {
+      const convection = 0.85 * meanFlow(eddy.height);
+      const pass = wrap01(eddy.start + convection * t / travel);
+      return {
+        ...eddy,
+        x: -832 + pass * travel,
+        height: eddy.height + Math.sin(t * .44 + eddy.phase) * eddy.radius * .08,
+        opacity: eddy.opacity * ease(pass / .17) * ease((1 - pass) / .15),
+        rate: 0.35 + 0.19 * (1 - eddy.radius / 90),
+        color: index % 3 === 0 ? "147,207,242" : "128,224,245"
+      };
+    });
+  }
+
+  function drawConvectingEddy(g, eddy, t) {
+    const angle = eddy.phase + t * eddy.rate;
+    const centerY = wallY(eddy.x) - eddy.height;
+    const edge = g.createLinearGradient(eddy.x - eddy.radius * 1.58, centerY, eddy.x + eddy.radius * 1.49, centerY);
+    edge.addColorStop(0, alpha(eddy.color, 0));
+    edge.addColorStop(0.43, alpha(eddy.color, eddy.opacity * .74));
+    edge.addColorStop(0.68, alpha(eddy.color, eddy.opacity));
+    edge.addColorStop(1, alpha(eddy.color, eddy.opacity * .09));
+    function position(a, fraction) {
+      const phase = a + angle;
+      const r = eddy.radius * fraction * (1 + .071 * Math.sin(3 * a + eddy.phase) + .06 * Math.cos(4 * phase));
+      const dx = r * (1.30 * Math.cos(phase) + .27 * Math.sin(phase));
+      const x = eddy.x + dx;
+      return {x, y: centerY + .72 * r * Math.sin(phase) - dx * .071};
+    }
+    for (let strand = 0; strand < 13; strand++) {
+      const start = .45 + random(strand * 7 + 82) * .75 + strand * .12;
+      const extent = 2.25 + random(strand * 3 + 400) * 1.88;
+      const inner = .34 + strand * .049;
+      g.strokeStyle = edge;
+      g.lineWidth = strand % 5 === 0 ? 1.45 : .8;
+      path(g, start, start + extent, 46, a => position(a, inner + .077 * (a - start)));
+    }
+    for (let i = 0; i < 4; i++) {
+      const theta = i * 1.4 + eddy.phase;
+      const band = .50 + random(i + 91) * .45;
+      g.strokeStyle = alpha("190,245,255", eddy.opacity * (.7 + .25 * Math.sin(i + t)));
+      g.lineWidth = 1.25;
+      path(g, theta, theta + .30, 8, a => position(a, band));
+    }
+  }
+
+  function drawBoundaryLayer(g, t) {
+    base(g, t);
+    halo(g, 857, 394, 470, "23,108,153", 0.35);
+    g.save();
+    camera(g, t, 1.12, 0.91, centerX, 357);
+
+    const floor = g.createLinearGradient(0, 145, 0, 270);
+    floor.addColorStop(0, alpha("67,121,151", 0.25));
+    floor.addColorStop(1, alpha("20,38,63", 0));
+    g.fillStyle = floor;
+    g.beginPath();
+    g.moveTo(-820, wallY(-820));
+    g.lineTo(605, wallY(605));
+    g.lineTo(640, 260);
+    g.lineTo(-840, 290);
+    g.closePath();
+    g.fill();
+    const guide = g.createLinearGradient(-670, 0, 600, 0);
+    guide.addColorStop(0, alpha("80,170,201", 0));
+    guide.addColorStop(0.54, alpha("116,207,226", 0.58));
+    guide.addColorStop(1, alpha("116,207,226", .25));
+    g.strokeStyle = guide;
+    g.lineWidth = 1.45;
+    path(g, -800, 590, 1, x => ({x, y: wallY(x)}));
+
+    const eddies = eddiesAt(t);
+    function flowLine(x, h) {
+      const speed = meanFlow(h);
+      const shear = 1 - Math.exp(-h / 38);
+      let verticalOffset = shear * (2.1 + 3.8 * Math.exp(-Math.pow((h - 91) / 62, 2))) *
+        Math.sin((x - speed * t) * .018 + h * .093);
+      for (const eddy of eddies) {
+        const shifted = (x - eddy.x) / (eddy.radius * 1.96);
+        const elevation = (h - eddy.height) / (eddy.radius * .73);
+        const r2 = shifted * shifted + elevation * elevation;
+        if (r2 > 4) continue;
+        verticalOffset += shear * eddy.opacity * eddy.radius * .42 * shifted * Math.exp(-r2);
+      }
+      return {x, y: wallY(x) - h + verticalOffset};
+    }
+
+    const flowInk = g.createLinearGradient(-710, 0, 600, 0);
+    flowInk.addColorStop(0, alpha("108,174,218", 0));
+    flowInk.addColorStop(.55, alpha("114,188,224", .25));
+    flowInk.addColorStop(1, alpha("124,196,230", .09));
+    g.strokeStyle = flowInk;
+    g.lineWidth = .8;
+    for (let row = 1; row <= 19; row++) {
+      const height = 3.5 + Math.pow(row / 19, 1.38) * 258;
+      path(g, -716, 588, 108, x => flowLine(x, height));
+    }
+
+    for (const eddy of eddies) {
+      if (eddy.x + eddy.radius * 2 < -650 || eddy.x - eddy.radius * 2 > 520 || eddy.opacity < .025) continue;
+      drawConvectingEddy(g, eddy, t);
+    }
+
+    // Streak highlights follow the downstream mean and speed up with height.
+    for (let i = 1; i <= 45; i++) {
+      const h = 8 + Math.pow(random(i * 33), 1.4) * 245;
+      const pass = wrap01(random(i * 29 + 2) + meanFlow(h) * t / 1370);
+      const x = -740 + pass * 1370;
+      const length = 15 + random(i * 9 + 9) * 29;
+      const tip = flowLine(x + length, h);
+      const root = flowLine(x + length - 6, h);
+      g.strokeStyle = alpha("186,235,250", Math.sin(Math.PI * pass) * (i % 6 === 0 ? .78 : .47));
+      g.lineWidth = i % 6 === 0 ? 1.3 : .86;
+      path(g, x, x + length, 7, xx => flowLine(xx, h));
+      if (i % 6 === 0) {
+        const slope = (tip.y - root.y) / 6;
+        g.beginPath();
+        g.moveTo(tip.x - 6, tip.y - 6 * slope - 2.8);
+        g.lineTo(tip.x, tip.y);
+        g.lineTo(tip.x - 6, tip.y - 6 * slope + 2.8);
+        g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  function drawAtmosphere(g, t) {
+    base(g, t, true);
+    halo(g, 893, 358, 425, "44,117,188", 0.26);
+    g.save();
+    camera(g, t, 1.18, 0.86, centerX + 9, centerY - 3);
+    const r = 194;
+    const body = g.createRadialGradient(-85, -93, 12, -25, -26, 236);
+    body.addColorStop(0, "#326985");
+    body.addColorStop(0.4, "#193955");
+    body.addColorStop(0.76, "#101f35");
+    body.addColorStop(1, "#09121f");
+    for (let i = 5; i >= 1; i--) {
+      ellipse(g, 0, 0, r + i * 2.65, r + i * 2.65);
+      g.strokeStyle = alpha("102,195,251", 0.052 * (6 - i));
+      g.lineWidth = 1.5;
+      g.stroke();
+    }
+    ellipse(g, 0, 0, r, r);
+    g.fillStyle = body;
+    g.fill();
+    g.save();
+    g.clip();
+    const stripe = g.createLinearGradient(-r, -r, r, r);
+    stripe.addColorStop(0, alpha("126,191,235", 0.38));
+    stripe.addColorStop(0.6, alpha("111,182,215", 0.15));
+    stripe.addColorStop(1, alpha("82,141,185", 0.04));
+    g.strokeStyle = stripe;
+    g.lineWidth = 0.82;
+    for (let k = -26; k <= 23; k++) {
+      path(g, -r - 50, r + 60, 114, x => ({
+        x,
+        y: k * 8.6 + 0.17 * x + Math.sin(x * 0.019 - t * 0.54 + k * 0.18) * 13 +
+          Math.sin(x * 0.008 + k * 0.28 + t * 0.33) * 18
+      }));
+    }
+    vortex(g, {x: -36, y: -38, radius: 115, spin: 1.56, turns: 2.61, shear: 0.06, color: "161,223,242", opacity: 0.70}, t, 32);
+    vortex(g, {x: 99, y: 80, radius: 66, spin: 3.09, turns: 2.05, color: "125,193,237", opacity: 0.47}, t + 2, 17);
+    vortex(g, {x: -128, y: 87, radius: 61, spin: -1.12, turns: 1.91, color: "152,204,233", opacity: 0.36}, t - 2, 15);
+    const shadow = g.createLinearGradient(-144, -175, 165, 166);
+    shadow.addColorStop(0, alpha("6,13,23", 0));
+    shadow.addColorStop(0.44, alpha("6,13,23", 0));
+    shadow.addColorStop(1, alpha("6,13,23", 0.73));
+    g.fillStyle = shadow;
+    g.fillRect(-r, -r, r * 2, r * 2);
+    g.restore();
+    const rim = g.createLinearGradient(-r, -r, r, r);
+    rim.addColorStop(0, alpha("152,220,253", 0.84));
+    rim.addColorStop(0.52, alpha("121,197,233", 0.35));
+    rim.addColorStop(1, alpha("87,155,208", 0.02));
+    ellipse(g, 0, 0, r, r);
+    g.strokeStyle = rim;
+    g.lineWidth = 1.3;
+    g.stroke();
+    g.restore();
+  }
+
+  function drawAccretionDisk(g, t) {
+    base(g, t, true);
+    halo(g, 945, 356, 520, "93,64,120", 0.27);
+    halo(g, 855, 377, 360, "161,78,56", 0.16);
+    g.save();
+    camera(g, t, 1.12, 0.90, centerX + 38, centerY - 15);
+    g.rotate(-0.16);
+
+    const shadowRadius = 83;
+    function orbit(a, r, seed) {
+      const ripple = 1 + 0.014 * Math.cos(3 * a - t * 0.45 + seed) + 0.014 * Math.sin(7 * a - t * 0.52 + seed);
+      const distance = r * ripple;
+      return {x: distance * Math.cos(a), y: distance * 0.275 * Math.sin(a) + 12};
+    }
+
+    g.save();
+    g.translate(-35, 23);
+    g.scale(1, 0.44);
+    halo(g, 0, 0, 328, "240,117,53", 0.36);
+    halo(g, -24, -10, 211, "241,153,72", 0.26);
+    g.restore();
+
+    // The back half of the tilted disk and the upper lensed arc.
+    const amber = g.createLinearGradient(-255, 15, 275, 20);
+    amber.addColorStop(0, alpha("234,125,73", 0.29));
+    amber.addColorStop(0.32, alpha("255,190,111", 0.73));
+    amber.addColorStop(0.65, alpha("254,154,82", 0.47));
+    amber.addColorStop(1, alpha("215,106,75", 0.09));
+    g.strokeStyle = amber;
+    for (let i = 0; i < 49; i++) {
+      const radius = 105 + Math.pow(i / 48, 1.3) * 234;
+      g.globalAlpha = 0.20 + 0.70 * (1 - i / 49);
+      g.lineWidth = i % 5 === 0 ? 1.55 : 0.8;
+      path(g, Math.PI, tau, 114, a => orbit(a, radius, i * 0.57));
+    }
+    g.globalAlpha = 1;
+    const lens = g.createLinearGradient(-190, -30, 197, -13);
+    lens.addColorStop(0, alpha("232,122,71", 0.04));
+    lens.addColorStop(0.39, alpha("255,187,112", 0.64));
+    lens.addColorStop(0.58, alpha("252,197,129", 0.58));
+    lens.addColorStop(1, alpha("221,107,73", 0.08));
+    g.strokeStyle = lens;
+    for (let i = 0; i < 24; i++) {
+      const reach = 110 + Math.pow(i / 23, 1.34) * 107;
+      const rise = 86 + i * 1.55;
+      g.globalAlpha = 0.90 - i * 0.031;
+      g.lineWidth = i % 4 === 0 ? 1.4 : 0.80;
+      path(g, -0.035, Math.PI + 0.08, 88, a => ({
+        x: reach * Math.cos(a) + 2.5 * Math.sin(a * 6 + i * 0.67),
+        y: 7 - rise * Math.pow(Math.max(0, Math.sin(a)), 1.03) +
+          2.2 * Math.sin(a * 6 + i * 0.34 + t * 0.53) * Math.max(0, Math.sin(a))
+      }));
+    }
+    g.globalAlpha = 1;
+
+    ellipse(g, 0, -1, shadowRadius, shadowRadius);
+    g.fillStyle = "#05070e";
+    g.fill();
+    const ring = g.createLinearGradient(-90, -55, 101, 47);
+    ring.addColorStop(0, alpha("255,186,114", 0.85));
+    ring.addColorStop(0.54, alpha("249,172,95", 0.55));
+    ring.addColorStop(1, alpha("255,147,75", 0.1));
+    g.strokeStyle = ring;
+    g.lineWidth = 1.95;
+    ellipse(g, 0, -1, shadowRadius + 1.2, shadowRadius + 1.2, 0, Math.PI * 1.03, Math.PI * 2.0);
+    g.stroke();
+
+    // Foreground filaments pass in front of the dark center.
+    g.strokeStyle = amber;
+    for (let i = 0; i < 53; i++) {
+      const radius = 91 + Math.pow(i / 52, 1.53) * 265;
+      g.globalAlpha = 1.0 - i * 0.016;
+      g.lineWidth = i % 7 === 0 ? 2.2 : 0.95;
+      path(g, 0, Math.PI, 126, a => orbit(a, radius, i * 0.76));
+    }
+    g.globalAlpha = 1;
+    for (let i = 1; i < 120; i++) {
+      const radius = 92 + Math.pow(random(i * 23), 1.70) * 241;
+      const a = (tau + (random(i + 232) * tau + t * (0.22 + 0.45 * Math.pow(92 / radius, 1.7))) % tau) % tau;
+      if (a > Math.PI && radius < 190) continue;
+      const bright = 0.19 + random(i + 339) * 0.55;
+      g.strokeStyle = alpha(i % 11 === 0 ? "255,223,173" : "255,157,91", bright * (1 - 0.35 * Math.cos(a)));
+      g.lineWidth = i % 11 === 0 ? 1.7 : 0.9;
+      const end = Math.min(a < Math.PI ? Math.PI : tau, a + 0.032 + random(i * 149) * 0.11);
+      path(g, a, end, 8, theta => orbit(theta, radius, i * 0.79));
+    }
+    g.restore();
+  }
+
+  const scenes = [
+    {title: "Near-wall streaks", draw: drawNearWall},
+    {title: "Boundary-layer eddies", draw: drawBoundaryLayer},
+    {title: "Atmospheric vortices", draw: drawAtmosphere},
+    {title: "Black-hole accretion flow", draw: drawAccretionDisk}
+  ];
+  const duration = scenes.length * stageLength;
+
+  function draw(time) {
+    const stage = Math.floor(time / stageLength);
+    const local = time - stage * stageLength;
+    const current = scenes[stage];
+    current.draw(ctx, local);
+    let title = current.title;
+    let opacity = 1;
+
+    if (local > stageLength - transition) {
+      const progress = ease((local - (stageLength - transition)) / transition);
+      const upcoming = scenes[(stage + 1) % scenes.length];
+      upcoming.draw(next, local - stageLength);
+      ctx.save();
+      ctx.resetTransform();
+      ctx.globalAlpha = progress;
+      ctx.drawImage(layer, 0, 0);
+      ctx.restore();
+      title = progress < 0.5 ? current.title : upcoming.title;
+      opacity = Math.abs(progress * 2 - 1);
+    }
+
+    if (stageLabel.textContent !== title) stageLabel.textContent = title;
+    stageLabel.style.opacity = opacity;
+  }
+
   let frameId = 0;
   let lastFrame = null;
   let elapsed = 0;
   let visible = true;
   let playing = !reduceMotion.matches;
 
-  function streamlineY(x, psi) {
-    let low = 0;
-    let high = radius + Math.abs(psi);
-    for (let n = 0; n < 18; n++) {
-      const y = (low + high) / 2;
-      const streamFunction = y * (1 - radius ** 2 / (x * x + y * y));
-      if (streamFunction < Math.abs(psi)) low = y;
-      else high = y;
-    }
-    return Math.sign(psi) * (low + high) / 2;
-  }
-
-  function drawVectors() {
-    motion.clearRect(0, 0, width, height);
-    for (const trace of tracers) {
-      const speed = trace.highlight ? 11.5 : 7.6 + Math.abs(trace.index) % 6 * 0.65;
-      const phase = ((trace.index + 40) * 0.61803398875 % 1) * (steps - 2);
-      const position = (phase + elapsed * speed) % (steps - 2);
-      const index = Math.floor(position);
-      const a = trace.points[index];
-      const b = trace.points[index + 1];
-      const angle = Math.atan2(b.y - a.y, b.x - a.x);
-      const distance = position - index;
-      const x = a.x + (b.x - a.x) * distance;
-      const y = a.y + (b.y - a.y) * distance;
-      const halfLength = trace.highlight ? 8 : 5;
-
-      motion.save();
-      motion.translate(x, y);
-      motion.rotate(angle);
-      motion.strokeStyle = trace.highlight ? "#ffe1cd" : "#a0e5f5";
-      motion.globalAlpha = Math.min(1, position / 12, (steps - 2 - position) / 12) * (trace.highlight ? 0.95 : 0.62);
-      motion.lineWidth = trace.highlight ? 1.3 : 1;
-      motion.beginPath();
-      motion.moveTo(-halfLength, 0);
-      motion.lineTo(halfLength, 0);
-      motion.moveTo(halfLength - 3.6, -2.5);
-      motion.lineTo(halfLength, 0);
-      motion.lineTo(halfLength - 3.6, 2.5);
-      motion.stroke();
-      motion.restore();
-    }
-  }
-
   function resize() {
-    width = field.clientWidth;
-    height = field.clientHeight;
-    if (!width || !height) return;
-
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    for (const layer of [canvas, vectors]) {
-      layer.width = Math.round(width * ratio);
-      layer.height = Math.round(height * ratio);
-    }
-    ink.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    motion.setTransform(vectors.width / width, 0, 0, vectors.height / height, 0, 0);
+    const width = field.clientWidth;
+    const height = field.clientHeight;
+    if (home.hidden || !width || !height) return;
 
     const narrow = width <= 700;
-    const scale = Math.max(height / 455, width / 1180);
-    const originX = width * (narrow ? .62 : .75);
-    const originY = height * (narrow ? .73 : .51);
-
-    function project(x, y) {
-      return {
-        x: originX + scale * x,
-        y: originY + scale * (.67 * y + .077 * x + 11 * Math.sin(x / 139))
-      };
+    const scale = narrow ? Math.min(width / 685, height / 650) : Math.min(width / 1040, height / 620);
+    const x = width * (narrow ? 0.51 : 0.72) - centerX * scale;
+    const y = height * (narrow ? 0.70 : 0.49) - centerY * scale;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5, 1600 / width);
+    viewport = {left: -x / scale, top: -y / scale, width: width / scale, height: height / scale};
+    for (const surface of [canvas, layer]) {
+      surface.width = Math.max(1, Math.round(width * ratio));
+      surface.height = Math.max(1, Math.round(height * ratio));
     }
-
-    const glow = ink.createRadialGradient(originX, originY, 15, originX, originY, 340 * scale);
-    glow.addColorStop(0, "rgba(38, 135, 167, .27)");
-    glow.addColorStop(.55, "rgba(40, 82, 133, .14)");
-    glow.addColorStop(1, "rgba(43, 76, 112, 0)");
-    ink.fillStyle = glow;
-    ink.fillRect(0, 0, width, height);
-
-    for (let i = 1; i <= 175; i++) {
-      const x = width * ((i * .61803398875) % 1);
-      const y = height * ((i * .41421356237) % 1);
-      ink.fillStyle = i % 11 === 0 ? "rgba(202, 232, 255, .6)" : "rgba(182, 204, 243, .24)";
-      const size = i % 11 === 0 ? 1.65 : .8;
-      ink.fillRect(x, y, size, size);
+    for (const context of [ctx, next]) {
+      const sx = canvas.width / width;
+      const sy = canvas.height / height;
+      context.setTransform(scale * sx, 0, 0, scale * sy, x * sx, y * sy);
     }
-
-    const line = ink.createLinearGradient(Math.max(0, originX - 440 * scale), 0, originX + 390 * scale, height);
-    line.addColorStop(0, "rgba(119, 163, 244, .05)");
-    line.addColorStop(.52, "rgba(132, 217, 232, .48)");
-    line.addColorStop(1, "rgba(140, 148, 229, .14)");
-    tracers = [];
-    for (let index = -25; index <= 25; index++) {
-      if (index === 0) continue;
-      const psi = Math.sign(index) * (1.85 + Math.abs(index) ** 1.18 * 5.35);
-      const highlight = index === -1 || index === 2 || index === 7;
-      const points = [];
-      ink.lineWidth = highlight ? 1.25 : .74;
-      ink.strokeStyle = highlight ? "rgba(166, 232, 247, .68)" : line;
-      ink.beginPath();
-      for (let x = startX; x <= endX; x += step) {
-        const point = project(x, streamlineY(x, psi));
-        if (x === startX) ink.moveTo(point.x, point.y);
-        else ink.lineTo(point.x, point.y);
-        points.push(point);
-      }
-      ink.stroke();
-      if (Math.abs(index) < 8 || index % 3 === 0) tracers.push({index, highlight, points});
-    }
-
-    const coreLight = ink.createLinearGradient(originX, originY - 65 * scale, originX, originY + 65 * scale);
-    coreLight.addColorStop(0, "#254b65");
-    coreLight.addColorStop(.43, "#0b1828");
-    coreLight.addColorStop(1, "#0b111b");
-    ink.fillStyle = coreLight;
-    ink.strokeStyle = "#82c9dc";
-    ink.lineWidth = 1;
-    ink.beginPath();
-    for (let i = 0; i <= 100; i++) {
-      const angle = i * 2 * Math.PI / 100;
-      const point = project(radius * Math.cos(angle), radius * Math.sin(angle));
-      if (i === 0) ink.moveTo(point.x, point.y);
-      else ink.lineTo(point.x, point.y);
-    }
-    ink.closePath();
-    ink.fill();
-    ink.stroke();
-
-    drawVectors();
+    draw(elapsed);
   }
 
   function animate(timestamp) {
     frameId = requestAnimationFrame(animate);
-    if (lastFrame !== null && timestamp - lastFrame < 30) return;
-    if (lastFrame !== null) elapsed += Math.min(timestamp - lastFrame, 100) / 1000;
+    if (lastFrame !== null && timestamp - lastFrame < 31) return;
+    if (lastFrame !== null) elapsed = (elapsed + Math.min(timestamp - lastFrame, 100) / 1000) % duration;
     lastFrame = timestamp;
-    drawVectors();
+    draw(elapsed);
   }
 
   function updateAnimation() {
-    toggle.textContent = playing ? "Pause flow" : "Play flow";
-    if (playing && visible && !document.hidden) {
+    toggle.textContent = playing ? "Pause animation" : "Play animation";
+    if (playing && visible && !document.hidden && !home.hidden) {
       if (!frameId) frameId = requestAnimationFrame(animate);
-      return;
+    } else {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+      lastFrame = null;
     }
-    cancelAnimationFrame(frameId);
-    frameId = 0;
-    lastFrame = null;
   }
 
+  caption.hidden = false;
   toggle.hidden = false;
   toggle.addEventListener("click", () => {
     playing = !playing;
@@ -778,12 +1180,15 @@ function setupFlowField() {
     updateAnimation();
   });
   document.addEventListener("visibilitychange", updateAnimation);
-
+  window.addEventListener("hashchange", () => {
+    if (!home.hidden) resize();
+    updateAnimation();
+  });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.08;
       updateAnimation();
-    }).observe(field);
+    }, {threshold: 0.08}).observe(document.querySelector(".hero"));
   }
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(field);
   else window.addEventListener("resize", resize);
@@ -791,7 +1196,7 @@ function setupFlowField() {
   updateAnimation();
 }
 
-setupFlowField();
+setupTurbulenceBackground();
 </script>
 </body>
 </html>
