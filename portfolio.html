@@ -66,7 +66,6 @@
   .affiliation { display: flex; gap: .65rem; align-items: center; color: var(--accent); text-transform: uppercase; }
   .affiliation::before { content: ""; width: .42rem; height: .42rem; border-radius: 100%; background: var(--accent); }
   .hero h1 { font-size: clamp(3.4rem, 7.1vw, 7rem); letter-spacing: -.087em; line-height: .92; margin: 1.1rem 0 1.35rem; overflow-wrap: anywhere; }
-  .hero h1 span { color: #bbd7e8; }
   .lead { color: var(--muted); max-width: 42ch; font-size: clamp(1rem, 1.4vw, 1.16rem); }
   .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem 1.3rem; margin-top: 1.65rem; }
   .primary { display: inline-flex; align-items: center; gap: 1rem; background: #c6e8ee; color: #132431; font-weight: 660; text-decoration: none; padding: .73rem 1.02rem; font-size: .875rem; border-radius: 2px; }
@@ -205,7 +204,7 @@
       <a href="#work" data-nav="work">Work</a>
       <a href="#coursework" data-nav="coursework">Coursework</a>
       <a href="#publications" data-nav="publications">Publications</a>
-      <a href="#about" data-nav="about">About</a>
+      <a href="#about" data-nav="about">About Me</a>
       <a href="#contact" data-nav="contact">Contact</a>
     </nav>
   </div>
@@ -218,11 +217,11 @@
     <section class="hero wrap" aria-labelledby="home-title">
       <div>
         <p class="affiliation">Arizona State University</p>
-        <h1 id="home-title">Vivek<span>Nagaral</span></h1>
+        <h1 id="home-title">Vivek</h1>
         <p class="lead">I’m an aerospace engineering PhD researcher. I build wind-tunnel experiments and use simulation and machine learning to study engineering systems.</p>
         <div class="hero-actions">
           <a class="primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
-          <a class="text-link" href="#about">About me</a>
+          <a class="text-link" href="#about">About Me</a>
         </div>
       </div>
       <div class="flow-controls">
@@ -438,8 +437,9 @@ const pages = {
       </ul>`
   },
   about: {
-    title: "About",
-    intro: "I’m Vivekanand Nagaral, a PhD researcher in aerospace engineering at Arizona State University.",
+    title: "About Me",
+    heading: "Vivekanand Nagaral",
+    intro: "I’m an aerospace engineering PhD researcher at Arizona State University.",
     html: `
       <section><h2>Research</h2><p>At the Complex Mixing and Advanced Turbulence Laboratory, I study how pressure gradients affect turbulent boundary-layer separation and reattachment. My work combines wind-tunnel development, wall-pressure instrumentation, and high-speed particle image velocimetry.</p><p>I’ve also worked on high-speed aerodynamic and clean-energy research, and I develop software for working with experimental and simulation data.</p></section>
       <section><h2>Education</h2><ul><li>Arizona State University · PhD in Aerospace Engineering, in progress</li><li>M. S. Ramaiah University of Applied Sciences · BTech in Aerospace Engineering, 2023</li></ul><p><a href="#coursework">Browse coursework</a></p></section>
@@ -572,7 +572,7 @@ function showPage(page) {
   internal.innerHTML = `
     <div class="breadcrumb"><a href="#home">← Home</a></div>
     <article>
-      <header class="detail-heading"><h1 tabindex="-1">${escapeHtml(page.title)}</h1><p class="lead">${escapeHtml(page.intro)}</p></header>
+      <header class="detail-heading"><h1 tabindex="-1">${escapeHtml(page.heading || page.title)}</h1><p class="lead">${escapeHtml(page.intro)}</p></header>
       <div class="detail-grid"><div class="body-copy">${page.html}</div></div>
     </article>`;
 }
