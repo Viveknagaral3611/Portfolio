@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Experimental and computational engineering work by Vivekanand Nagaral, aerospace engineering PhD researcher at Arizona State University.">
 <meta name="theme-color" content="#0b111b">
-<title>Vivekanand Nagaral — Engineering Portfolio</title>
+<title>VivekNagaral</title>
 <style>
   :root {
     color-scheme: dark;
@@ -65,8 +65,8 @@
   .affiliation, .meta { color: var(--muted); font: .75rem/1.5 var(--mono); letter-spacing: .045em; }
   .affiliation { display: flex; gap: .65rem; align-items: center; color: var(--accent); text-transform: uppercase; }
   .affiliation::before { content: ""; width: .42rem; height: .42rem; border-radius: 100%; background: var(--accent); }
-  .hero h1 { font-size: clamp(3.75rem, 8vw, 8rem); letter-spacing: -.087em; line-height: .92; margin: 1.1rem 0 1.35rem; }
-  .hero h1 span { display: block; color: #bbd7e8; }
+  .hero h1 { font-size: clamp(3.4rem, 7.1vw, 7rem); letter-spacing: -.087em; line-height: .92; margin: 1.1rem 0 1.35rem; overflow-wrap: anywhere; }
+  .hero h1 span { color: #bbd7e8; }
   .lead { color: var(--muted); max-width: 42ch; font-size: clamp(1rem, 1.4vw, 1.16rem); }
   .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .9rem 1.3rem; margin-top: 1.65rem; }
   .primary { display: inline-flex; align-items: center; gap: 1rem; background: #c6e8ee; color: #132431; font-weight: 660; text-decoration: none; padding: .73rem 1.02rem; font-size: .875rem; border-radius: 2px; }
@@ -172,7 +172,7 @@
     .header-inner { padding-block: .75rem; align-items: flex-start; flex-direction: column; gap: .72rem; }
     .brand-mark { display: none; }
     .hero { min-height: 620px; align-content: start; padding-block: 3rem 12.5rem; }
-    .hero h1 { font-size: clamp(3.1rem, 12vw, 5.7rem); }
+    .hero h1 { font-size: clamp(2.65rem, 11.5vw, 5rem); }
     .flow-field { height: 100%; max-height: 625px; }
     .flow-field::after {
       background:
@@ -186,7 +186,7 @@
     .facts { border: 0; padding: 0; }
   }
   @media (max-width: 360px) {
-    .hero h1 { font-size: 2.9rem; }
+    .hero h1 { font-size: 2.55rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .project-link { transition: none; }
@@ -200,7 +200,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">VN</span> Vivekanand Nagaral</a>
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">VN</span> VivekNagaral</a>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="#work" data-nav="work">Work</a>
       <a href="#coursework" data-nav="coursework">Coursework</a>
@@ -218,7 +218,7 @@
     <section class="hero wrap" aria-labelledby="home-title">
       <div>
         <p class="affiliation">Arizona State University</p>
-        <h1 id="home-title">Vivekanand <span>Nagaral</span></h1>
+        <h1 id="home-title">Vivek<span>Nagaral</span></h1>
         <p class="lead">I’m an aerospace engineering PhD researcher. I build wind-tunnel experiments and use simulation and machine learning to study engineering systems.</p>
         <div class="hero-actions">
           <a class="primary" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
@@ -244,7 +244,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>Vivekanand Nagaral · Aerospace Engineering</p>
+    <p>VivekNagaral · Aerospace Engineering</p>
     <nav class="footer-nav" aria-label="Footer navigation">
       <a href="#home">Back to home <span aria-hidden="true">↑</span></a>
     </nav>
@@ -607,7 +607,8 @@ function navigate({moveFocus = true, archivePosition, sharedTransition = false} 
   home.hidden = showInternal;
   internal.hidden = !showInternal;
   internal.classList.toggle("project-pulse", Boolean(project) && moveFocus && !reduceMotion.matches);
-  document.title = (project?.title || page?.title || "Engineering Portfolio") + " — Vivekanand Nagaral";
+  const pageTitle = project?.title || page?.title;
+  document.title = pageTitle ? `${pageTitle} — VivekNagaral` : "VivekNagaral";
   for (const link of nav) {
     const active = link.dataset.nav === (work ? "work" : route);
     if (active) link.setAttribute("aria-current", link.hash === location.hash ? "page" : "location");
